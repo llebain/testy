@@ -888,6 +888,108 @@ function drawStripes() {
   }
 }
 
+// ── Progress path connecting all checkpoints
+function drawPath() {
+  const pathY = state.charY + 24;
+  const nodes = state.checkpoints;
+  const first = nodes[0];
+  const last  = nodes[nodes.length - 1];
+
+  // Full rail background
+  ctx.strokeStyle = "#2D1380";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(first - 50, pathY);
+  ctx.lineTo(last + 50, pathY);
+  ctx.stroke();
+
+  // Completed segments — green glow
+  for (let i = 0; i < state.current && i < nodes.length - 1; i++) {
+    const x1 = i === 0 ? first - 50 : nodes[i];
+    const x2 = nodes[i + 1];
+    ctx.strokeStyle = "#04F06A";
+    ctx.lineWidth = 4;
+    ctx.shadowColor = "#04F06A";
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(x1, pathY);
+    ctx.lineTo(x2, pathY);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // Active segment: last checkpoint → character position (partial glow)
+  if (state.phase === "walking" && state.current < nodes.length) {
+    const fromX = state.current === 0 ? first - 50 : nodes[state.current - 1];
+    ctx.strokeStyle = "rgba(4,240,106,0.45)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(fromX, pathY);
+    ctx.lineTo(state.charX, pathY);
+    ctx.stroke();
+  }
+
+  // Node dots at each checkpoint position
+  nodes.forEach((nx, i) => {
+    const reached = i < state.current;
+    const isCurrent = i === state.current;
+    const pulse = 0.6 + 0.4 * Math.sin(state.frameCount * 0.08);
+
+    // Glow halo on current node
+    if (isCurrent) {
+      ctx.fillStyle = `rgba(4,240,106,${0.12 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(nx, pathY, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Node circle
+    ctx.fillStyle = reached ? "#04F06A" : isCurrent ? "#5CF59E" : "#36169B";
+    ctx.beginPath();
+    ctx.arc(nx, pathY, reached || isCurrent ? 9 : 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner check or number
+    if (reached) {
+      ctx.fillStyle = "#150939";
+      ctx.font = "bold 9px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("✓", nx, pathY + 3);
+      ctx.textAlign = "left";
+    } else {
+      ctx.fillStyle = isCurrent ? "#150939" : "#5A2BE0";
+      ctx.font = `bold 8px 'IBM Plex Mono', monospace`;
+      ctx.textAlign = "center";
+      ctx.fillText(i + 1, nx, pathY + 3);
+      ctx.textAlign = "left";
+    }
+  });
+}
+
+// ── Directional arrows pointing toward next checkpoint
+function drawNextArrow() {
+  if (state.phase !== "walking" || state.current >= state.checkpoints.length) return;
+  const target = state.checkpoints[state.current];
+  const dist = target - state.charX;
+  if (Math.abs(dist) < 70) return;
+  const dir = dist > 0 ? 1 : -1;
+  const arrowY = state.charY + 14;
+  const pulse = 0.4 + 0.6 * Math.abs(Math.sin(state.frameCount * 0.07));
+
+  for (let i = 0; i < 3; i++) {
+    const ax = state.charX + dir * (38 + i * 26);
+    ctx.globalAlpha = pulse * (1 - i * 0.28);
+    ctx.fillStyle = "#04F06A";
+    ctx.beginPath();
+    ctx.moveTo(ax + dir * 8, arrowY);
+    ctx.lineTo(ax - dir * 4, arrowY - 7);
+    ctx.lineTo(ax - dir * 4, arrowY + 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 // ── Rotating gears (decorative)
 function drawGears() {
   const angle = state.frameCount * 0.03;
@@ -939,6 +1041,16 @@ function drawCheckpoints() {
     const current = i === state.current && state.phase === "question";
     const screenX = cx - screenW / 2;
     const screenY = H * 0.38;
+    // Beacon light beam for current checkpoint
+    if (current) {
+      const beamAlpha = 0.18 + 0.12 * Math.sin(state.frameCount * 0.07);
+      const beamGrad = ctx.createLinearGradient(cx, H * 0.08, cx, screenY - 4);
+      beamGrad.addColorStop(0, `rgba(4,240,106,0)`);
+      beamGrad.addColorStop(1, `rgba(4,240,106,${beamAlpha})`);
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(cx - 22, H * 0.08, 44, screenY - H * 0.08);
+    }
+
     // Stand
     ctx.fillStyle = "#2D1380";
     ctx.fillRect(cx - 4, screenY + screenH, 8, 40);
@@ -1128,7 +1240,9 @@ function gameLoop() {
   ctx.clearRect(0, 0, W, H);
   drawFactory();
   drawGears();
+  drawPath();
   drawCheckpoints();
+  drawNextArrow();
   drawCharacter();
   updateParticles();
   drawHUDOverlay();

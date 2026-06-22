@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Factory Quest – Cybersécurité Industrielle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    font-family: 'Courier New', monospace;
+    color: #e0e0e0;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SCREENS ── */
+  .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ── INTRO SCREEN ── */
+  #intro-screen {
+    background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 50%, #0d1117 100%);
+  }
+  .intro-title {
+    font-size: 2.8rem;
+    font-weight: bold;
+    color: #ff6b00;
+    text-shadow: 0 0 20px #ff6b0080, 0 0 40px #ff6b0040;
+    text-align: center;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .intro-subtitle {
+    font-size: 1rem;
+    color: #888;
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+  .intro-box {
+    background: #12141a;
+    border: 1px solid #ff6b0050;
+    border-radius: 8px;
+    padding: 30px 40px;
+    max-width: 520px;
+    text-align: center;
+  }
+  .intro-box p { color: #aaa; line-height: 1.7; margin-bottom: 20px; font-size: 0.92rem; }
+  .intro-box .badge { display: inline-block; background: #ff6b0020; border: 1px solid #ff6b0060; color: #ff6b00; border-radius: 4px; padding: 3px 10px; font-size: 0.8rem; margin: 3px; }
+  .btn-start {
+    margin-top: 24px;
+    background: linear-gradient(135deg, #ff6b00, #ff8c00);
+    color: #000;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 20px #ff6b0080; }
+
+  /* ── GAME SCREEN ── */
+  #game-screen { background: #0a0a0f; flex-direction: column; }
+
+  /* HUD */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 48px;
+    background: #12141a;
+    border-bottom: 2px solid #ff6b0050;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 24px;
+    z-index: 100;
+  }
+  .hud-item { font-size: 0.82rem; color: #888; }
+  .hud-item span { color: #ff6b00; font-weight: bold; }
+  .progress-bar-wrap { flex: 1; height: 8px; background: #1e2030; border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #ff6b00, #ffd700); border-radius: 4px; transition: width 0.6s ease; }
+
+  /* CANVAS */
+  #game-canvas {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 48px);
+  }
+
+  /* ── QUESTION OVERLAY ── */
+  #question-overlay {
+    position: absolute;
+    inset: 0;
+    top: 48px;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  #question-overlay.visible { display: flex; }
+
+  .question-panel {
+    background: #12141a;
+    border: 2px solid #ff6b00;
+    border-radius: 8px;
+    padding: 32px 36px;
+    max-width: 660px;
+    width: 90%;
+    box-shadow: 0 0 40px #ff6b0040, inset 0 0 30px #ff6b0008;
+    animation: panelIn 0.3s ease;
+  }
+  @keyframes panelIn {
+    from { transform: translateY(30px) scale(0.95); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .q-num {
+    background: #ff6b00;
+    color: #000;
+    font-weight: bold;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+  .q-category {
+    color: #ff6b0080;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    color: #e8e8e8;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    border-left: 3px solid #ff6b00;
+    padding-left: 14px;
+  }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: #1a1c26;
+    border: 1px solid #2a2d3e;
+    border-radius: 5px;
+    padding: 12px 16px;
+    color: #ccc;
+    font-family: 'Courier New', monospace;
+    font-size: 0.88rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+    line-height: 1.4;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: #ff6b00; color: #fff; background: #1e2035; transform: translateX(4px); }
+  .choice-btn.correct { background: #0d2b1a; border-color: #00c853; color: #69ff47; }
+  .choice-btn.wrong   { background: #2b0d0d; border-color: #d50000; color: #ff5252; }
+  .choice-btn.reveal  { background: #0d2b1a; border-color: #00c853; color: #69ff47; }
+  .choice-btn:disabled { cursor: default; }
+  .choice-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: #ff6b0020;
+    border: 1px solid #ff6b0050;
+    border-radius: 3px;
+    color: #ff6b00;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .choice-inner { display: flex; align-items: flex-start; }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 5px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.correct { background: #0d2b1a; border: 1px solid #00c85360; color: #69ff47; display: block; }
+  .feedback-box.wrong   { background: #2b0d0d; border: 1px solid #d5000060; color: #ff8080; display: block; }
+
+  .btn-next {
+    display: none;
+    margin-top: 16px;
+    width: 100%;
+    background: #ff6b00;
+    color: #000;
+    border: none;
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .btn-next:hover { background: #ff8c00; }
+
+  /* ── END SCREEN ── */
+  #end-screen {
+    background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 60%, #0d1117 100%);
+  }
+  .end-title {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .end-score-wrap { text-align: center; margin: 20px 0 30px; }
+  .end-score-big {
+    font-size: 5rem;
+    font-weight: bold;
+    color: #ff6b00;
+    text-shadow: 0 0 30px #ff6b0060;
+    line-height: 1;
+  }
+  .end-score-label { color: #666; font-size: 0.85rem; letter-spacing: 2px; margin-top: 4px; }
+  .end-message { color: #aaa; font-size: 0.95rem; text-align: center; margin-bottom: 24px; max-width: 420px; line-height: 1.6; }
+  .end-medals { display: flex; justify-content: center; gap: 6px; margin-bottom: 28px; font-size: 1.8rem; }
+
+  /* ── BLINK ANIMATION ── */
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .blink { animation: blink 1s infinite; }
+
+  /* ── SCAN LINE EFFECT ── */
+  #scanline {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+    z-index: 9999;
+  }
+
+  /* INTRO decorative factory icons */
+  .factory-row { display: flex; gap: 16px; justify-content: center; font-size: 1.6rem; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div id="scanline"></div>
+
+<!-- ══════════════════════════════════ INTRO ══════════════════════════════════ -->
+<div id="intro-screen" class="screen active">
+  <div class="factory-row">⚙️ 🏭 🔒 🤖 🛡️</div>
+  <div class="intro-title">CYBER FACTORY QUEST</div>
+  <div class="intro-subtitle">◈ CYBERSÉCURITÉ INDUSTRIELLE ◈</div>
+  <div class="intro-box">
+    <p>Vous êtes ingénieur sécurité et devez traverser une usine automatisée.<br>
+    À chaque poste de contrôle, un terminal vous pose une question sur la cybersécurité OT/ICS.<br>
+    Répondez correctement pour avancer !</p>
+    <div>
+      <span class="badge">PLC / SCADA</span>
+      <span class="badge">IEC 62443</span>
+      <span class="badge">Réseaux OT</span>
+      <span class="badge">Menaces industrielles</span>
+      <span class="badge">Architecture Purdue</span>
+      <span class="badge">Protocoles industriels</span>
+    </div>
+    <p style="margin-top:16px; font-size:0.82rem; color:#666;">
+      10 questions aléatoires • 4 choix • 1 bonne réponse<br>
+      (dont 1 choix humoristique par question 😄)
+    </p>
+    <button class="btn-start" onclick="startGame()">▶ DÉMARRER</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ GAME ══════════════════════════════════ -->
+<div id="game-screen" class="screen">
+  <div id="hud">
+    <div class="hud-item">⚙️ CYBER FACTORY</div>
+    <div class="hud-item">Q <span id="hud-q">0</span>/10</div>
+    <div class="hud-item">✅ <span id="hud-score">0</span></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="hud-item blink" id="hud-status">● EN MARCHE</div>
+  </div>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- QUESTION PANEL -->
+  <div id="question-overlay">
+    <div class="question-panel">
+      <div class="q-header">
+        <span class="q-num" id="q-num">Q 1/10</span>
+        <span class="q-category" id="q-category">CATÉGORIE</span>
+      </div>
+      <div class="q-text" id="q-text">Question ici</div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback-box" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">CONTINUER →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ END ══════════════════════════════════ -->
+<div id="end-screen" class="screen">
+  <div class="end-title" id="end-title">MISSION ACCOMPLIE</div>
+  <div class="end-medals" id="end-medals">🏆</div>
+  <div class="end-score-wrap">
+    <div class="end-score-big" id="end-score">0</div>
+    <div class="end-score-label">POINTS / 10</div>
+  </div>
+  <div class="end-message" id="end-message"></div>
+  <button class="btn-start" onclick="restartGame()">↺ REJOUER</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// QUESTION BANK — 30 questions, chacune avec correct/wrong1/wrong2/joke
+// ════════════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    cat: "PROTOCOLES",
+    q: "Qu'est-ce que le protocole Modbus ?",
+    correct: "Un protocole de communication série pour relier automates et capteurs industriels.",
+    wrong1:  "Un antivirus spécialisé pour les systèmes SCADA.",
+    wrong2:  "Un pare-feu applicatif pour réseaux OT.",
+    joke:    "Un bus de transport sur lequel voyagent les modes de configuration.",
+    explain: "Modbus (1979, Modicon) est l'un des premiers protocoles industriels. Il est encore massivement utilisé, mais il n'intègre aucun mécanisme de sécurité natif (pas d'authentification, pas de chiffrement)."
+  },
+  {
+    cat: "ÉQUIPEMENTS",
+    q: "Qu'est-ce qu'un automate programmable industriel (PLC / API) ?",
+    correct: "Un calculateur embarqué qui contrôle en temps réel les processus physiques d'une usine.",
+    wrong1:  "Un serveur web dédié à la supervision à distance d'une usine.",
+    wrong2:  "Un routeur réseau de niveau industriel.",
+    joke:    "Un robot qui programme lui-même ses vacances au soleil.",
+    explain: "Les PLC (Programmable Logic Controllers) exécutent des programmes cycliques pour piloter actionneurs et capteurs. Leur compromission peut entraîner des dommages physiques réels."
+  },
+  {
+    cat: "MENACES",
+    q: "Quel est le principal risque d'une cyberattaque réussie sur un système SCADA ?",
+    correct: "Perturber ou endommager des processus physiques critiques (production, sécurité, énergie).",
+    wrong1:  "Ralentir la réception des emails des opérateurs.",
+    wrong2:  "Augmenter légèrement la consommation WiFi de l'usine.",
+    joke:    "Faire danser les bras robotiques au rythme de la techno lors de la pause déjeuner.",
+    explain: "Contrairement à l'IT, une attaque OT peut avoir des conséquences physiques : explosion, coupure d'eau, arrêt d'une centrale. C'est ce qui rend la cybersécurité industrielle critique."
+  },
+  {
+    cat: "INCIDENTS CÉLÈBRES",
+    q: "Qu'est-ce que Stuxnet (2010) ?",
+    correct: "Un malware ciblant des centrifugeuses nucléaires iraniennes en manipulant des PLC Siemens S7.",
+    wrong1:  "Un antivirus industriel développé par Siemens pour les réseaux OT.",
+    wrong2:  "Un protocole de communication SCADA haute sécurité.",
+    joke:    "Le premier ver informatique à avoir décroché un diplôme en génie nucléaire.",
+    explain: "Stuxnet est considéré comme la première cyberarme. Il a détruit ~1 000 centrifugeuses en modifiant subtilement leur vitesse tout en affichant des données normales aux opérateurs."
+  },
+  {
+    cat: "ARCHITECTURE RÉSEAU",
+    q: "Pourquoi segmenter le réseau OT du réseau IT de l'entreprise ?",
+    correct: "Pour empêcher une attaque IT de se propager vers les systèmes de contrôle industriels.",
+    wrong1:  "Pour partager les mots de passe entre équipes IT et OT plus facilement.",
+    wrong2:  "Pour connecter tous les automates à Internet afin de simplifier la télémaintenance.",
+    joke:    "Pour éviter que l'ingénieur process et l'informaticien se croisent à la machine à café.",
+    explain: "La segmentation OT/IT est une mesure fondamentale. Sans elle, un ransomware sur le réseau bureautique peut atteindre les PLC et arrêter la production (cf. NotPetya chez Merck ou Maersk)."
+  },
+  {
+    cat: "ARCHITECTURE RÉSEAU",
+    q: "Qu'est-ce qu'une DMZ industrielle ?",
+    correct: "Une zone réseau tampon isolée entre le réseau OT et le réseau IT, hébergeant les services partagés.",
+    wrong1:  "Une zone de l'usine réservée aux opérations des drones de surveillance.",
+    wrong2:  "Un protocole de chiffrement propriétaire pour les communications SCADA.",
+    joke:    "La zone où les hackers viennent danser le mambo pendant la récupération des données.",
+    explain: "La DMZ industrielle (ex. : historien de données, serveur de jump) permet des échanges contrôlés entre IT et OT sans ouvrir de chemin direct vers les automates."
+  },
+  {
+    cat: "DÉTECTION",
+    q: "Quel est le rôle d'un SOC OT (Security Operations Center) ?",
+    correct: "Surveiller en continu les systèmes industriels pour détecter et répondre aux incidents de sécurité.",
+    wrong1:  "Fabriquer des chaussettes anti-statiques pour protéger les équipements électroniques.",
+    wrong2:  "Gérer les commandes de pièces détachées pour la maintenance préventive.",
+    joke:    "Organiser les soirées team-building entre le département IT et les robots de l'usine.",
+    explain: "Un SOC OT adapte les capacités de détection aux protocoles et comportements industriels (Modbus, DNP3, cycles PLC anormaux…). Il peut être mutualisé avec le SOC IT ou dédié."
+  },
+  {
+    cat: "PRINCIPES",
+    q: "En quoi consiste la défense en profondeur (defense in depth) ?",
+    correct: "Superposer plusieurs couches de sécurité indépendantes pour qu'un attaquant doive toutes les franchir.",
+    wrong1:  "Installer un unique antivirus très puissant sur chaque machine de l'usine.",
+    wrong2:  "Creuser des tranchées physiques autour du périmètre de l'usine.",
+    joke:    "Embaucher des gardes du corps personnels pour chaque serveur de production.",
+    explain: "La défense en profondeur (concept NIST/IEC 62443) signifie que la compromission d'une couche (ex. réseau) ne suffit pas — l'attaquant doit aussi vaincre l'authentification, les logs, les sauvegardes, etc."
+  },
+  {
+    cat: "MENACES",
+    q: "Qu'est-ce qu'une attaque 'Man-in-the-Middle' appliquée à un réseau industriel ?",
+    correct: "Intercepter et éventuellement modifier les trames échangées entre un PLC et son superviseur SCADA.",
+    wrong1:  "Un technicien qui se place physiquement entre deux machines pour en inspecter les câbles.",
+    wrong2:  "Un malware ciblant spécifiquement les managers de niveau intermédiaire.",
+    joke:    "Un hacker qui s'incruste dans les réunions Teams de l'usine pour donner son avis sur les KPI.",
+    explain: "Les protocoles industriels sans chiffrement (Modbus, DNP3 non sécurisé…) sont vulnérables au MitM. Un attaquant peut injecter de faux ordres de commande ou falsifier des valeurs capteurs."
+  },
+  {
+    cat: "GESTION DES VULNÉRABILITÉS",
+    q: "Pourquoi les systèmes OT sont-ils souvent difficiles à patcher ?",
+    correct: "Car les mises à jour peuvent nécessiter un arrêt du processus, incompatible avec une production 24h/24.",
+    wrong1:  "Car les fournisseurs de PLC perdent systématiquement les mots de passe d'administration.",
+    wrong2:  "Car les automates modernes ne possèdent pas d'interface de mise à jour réseau.",
+    joke:    "Car le seul technicien qui savait le faire est parti en retraite bien méritée en 1987.",
+    explain: "En OT, disponibilité prime souvent sur intégrité. Les cycles de maintenance sont parfois annuels. Des systèmes Windows XP non patchés sont encore en production dans de nombreuses usines."
+  },
+  {
+    cat: "PROTOCOLES",
+    q: "À quoi sert le protocole DNP3 ?",
+    correct: "Communication entre équipements SCADA pour les secteurs de l'énergie et de l'eau (acquisition de données terrain).",
+    wrong1:  "Chiffrement de bout en bout des flux entre un HMI et un PLC.",
+    wrong2:  "Système d'exploitation temps réel pour automates de nouvelle génération.",
+    joke:    "Le nom de code du stagiaire légendaire qui a conçu le premier SCADA dans un sous-sol en 1993.",
+    explain: "DNP3 (Distributed Network Protocol 3) est très utilisé dans l'eau et l'énergie pour interroger des RTU distants. Sa version sécurisée (Secure Authentication v5) reste peu déployée."
+  },
+  {
+    cat: "ARCHITECTURE RÉSEAU",
+    q: "Qu'est-ce qu'une 'air gap' (coupure physique) ?",
+    correct: "Une isolation totale d'un réseau industriel : aucune connexion physique ou logique vers l'extérieur.",
+    wrong1:  "Un espace de ventilation normalisé entre deux baies de serveurs pour le refroidissement.",
+    wrong2:  "Un protocole radio sécurisé pour les communications machine-to-machine.",
+    joke:    "La distance réglementaire recommandée entre le RSSI et la machine à café un lundi matin.",
+    explain: "L'air gap est la segmentation maximale. Stuxnet l'a contournée via des clés USB infectées, montrant qu'une air gap ne suffit pas sans contrôle strict des supports amovibles."
+  },
+  {
+    cat: "MENACES",
+    q: "Quelle est la principale menace interne (insider threat) dans un contexte industriel ?",
+    correct: "Un employé ou sous-traitant légitime qui, par malveillance ou erreur, compromet des systèmes critiques.",
+    wrong1:  "Les robots connectés qui développent une conscience et se rebellent contre l'opérateur.",
+    wrong2:  "Les mises à jour automatiques de Windows Update appliquées sans fenêtre de maintenance.",
+    joke:    "Le stagiaire qui 'teste juste un truc rapide' directement sur le système de production un vendredi à 17h.",
+    explain: "Les insiders disposent déjà d'accès légitimes. Sous-traitants de maintenance (ex. cas Triton/TRISIS) ou employés mécontents représentent un vecteur d'attaque majeur souvent sous-estimé."
+  },
+  {
+    cat: "NORMES",
+    q: "À quoi sert la série de normes IEC 62443 ?",
+    correct: "Définir les exigences de cybersécurité pour les systèmes d'automatisation et de contrôle industriels (IACS).",
+    wrong1:  "Certifier la résistance physique des automates aux vibrations et à la chaleur.",
+    wrong2:  "Réguler les émissions électromagnétiques des équipements industriels connectés.",
+    joke:    "Le numéro du ticket de support Siemens resté sans réponse depuis l'ère de Windows XP SP2.",
+    explain: "IEC 62443 est LA référence internationale pour la cybersécurité OT. Elle couvre les organisations, les intégrateurs et les fabricants, avec des Security Levels (SL 1 à 4) selon la criticité."
+  },
+  {
+    cat: "ÉQUIPEMENTS",
+    q: "Qu'est-ce qu'un HMI (Human Machine Interface) ?",
+    correct: "Une interface graphique permettant aux opérateurs de surveiller et piloter un processus industriel.",
+    wrong1:  "Un robot humanoïde qui assiste les techniciens lors des interventions de maintenance.",
+    wrong2:  "Un système d'IA qui remplace les opérateurs humains sur les lignes de production.",
+    joke:    "L'écran tactile crasseux sur lequel tout le monde tape avec les doigts couverts de graisse d'usine.",
+    explain: "Les HMI sont des cibles privilégiées car ils ont souvent des OS Windows, des connexions réseau et des droits élevés. Une compromise de HMI peut permettre de piloter des processus physiques."
+  },
+  {
+    cat: "PROTOCOLES",
+    q: "Quel est le risque de protocoles industriels legacy non chiffrés (Modbus, OPC DA…) ?",
+    correct: "Les trames circulent en clair : un attaquant peut les intercepter ou injecter de faux ordres.",
+    wrong1:  "Ils augmentent la consommation électrique des automates d'environ 40 %.",
+    wrong2:  "Les équipements modernes refusent nativement de communiquer avec des protocoles non sécurisés.",
+    joke:    "Les protocoles se plaignent auprès des RH de ne pas être inclus dans la transformation numérique.",
+    explain: "Modbus, DNP3 non sécurisé, OPC DA n'intègrent pas d'authentification ni de chiffrement. Il faut les encapsuler (VPN, tunnel TLS) ou migrer vers des versions sécurisées (OPC UA, DNP3 SA v5)."
+  },
+  {
+    cat: "CONCEPTS AVANCÉS",
+    q: "Qu'apporte un jumeau numérique (digital twin) à la cybersécurité OT ?",
+    correct: "Une réplique virtuelle du système industriel pour tester patches et scénarios d'attaque sans risque de production.",
+    wrong1:  "Un second PLC physique de secours qui prend le relais en cas de panne du principal.",
+    wrong2:  "Un mécanisme de double authentification pour les accès aux automates critiques.",
+    joke:    "Le clone virtuel du responsable OT pour qu'il puisse prendre ses vacances sans être dérangé.",
+    explain: "Les digital twins permettent de valider des configurations, de tester des correctifs et de simuler des attaques (red team) sans jamais toucher les systèmes réels de production."
+  },
+  {
+    cat: "GESTION DES ACCÈS",
+    q: "Pourquoi la gestion des accès privilégiés (PAM) est-elle critique en environnement OT ?",
+    correct: "Des comptes admin non contrôlés permettent des modifications dangereuses directes sur les automates.",
+    wrong1:  "Car les opérateurs oublient souvent leurs mots de passe et bloquent les lignes de production.",
+    wrong2:  "Car les PLC n'acceptent qu'un maximum de 3 connexions simultanées.",
+    joke:    "Sans PAM, le mot de passe de tous les PLC est invariablement 'admin' ou '1234'.",
+    explain: "En OT, les comptes partagés et les mots de passe par défaut sont fréquents. Un PAM (CyberArk, Wallix, BeyondTrust) trace, enregistre et contrôle les sessions d'administration sensibles."
+  },
+  {
+    cat: "ARCHITECTURE RÉSEAU",
+    q: "Qu'est-ce que le modèle d'architecture Purdue (ISA-95) ?",
+    correct: "Un modèle hiérarchique en niveaux (0 à 4) pour structurer les réseaux industriels et délimiter les zones de sécurité.",
+    wrong1:  "Une gamme d'automates haute performance fabriqués à Purdue, Indiana.",
+    wrong2:  "Un protocole d'échange de données entre SCADA et ERP d'entreprise.",
+    joke:    "L'architecture de l'université qui a inventé le principe du vendredi sans réunion obligatoire.",
+    explain: "Le modèle Purdue sépare terrain (L0-1), contrôle (L2), supervision (L3) et IT (L4-5). Il guide la segmentation réseau et le positionnement des équipements de sécurité (firewalls, DMZ)."
+  },
+  {
+    cat: "ÉQUIPEMENTS",
+    q: "Qu'est-ce qu'un RTU (Remote Terminal Unit) ?",
+    correct: "Un équipement terrain qui collecte des mesures de capteurs et les transmet au SCADA central via un protocole industriel.",
+    wrong1:  "Un terminal sécurisé pour permettre aux administrateurs de télétravailler sur les systèmes OT.",
+    wrong2:  "Un routeur sécurisé de niveau industriel pour les réseaux de terrain.",
+    joke:    "L'unité spécialement chargée de gérer la télécommande de la télé de la salle de pause de l'usine.",
+    explain: "Les RTU (souvent dans l'eau, le gaz, l'énergie) communiquent via DNP3 ou Modbus RTU avec le SCADA. Leur sécurisation passe par l'authentification des échanges et l'intégrité des données."
+  },
+  {
+    cat: "INCIDENTS CÉLÈBRES",
+    q: "Quel impact a eu l'attaque de 2015-2016 contre le réseau électrique ukrainien ?",
+    correct: "Des coupures de courant affectant des centaines de milliers de foyers, causées par le malware BlackEnergy/Industroyer.",
+    wrong1:  "Uniquement une augmentation temporaire de la facture d'électricité des entreprises impactées.",
+    wrong2:  "Un ralentissement du WiFi dans les centres de supervision pendant quelques heures.",
+    joke:    "Une découverte massive de l'intérêt des bougies et du retour aux joies du Moyen-Âge pendant une soirée.",
+    explain: "L'attaque ukrainienne est la première cyberattaque à avoir provoqué une coupure de courant réelle. Industroyer (2016) ciblait les protocoles IEC 104, IEC 101 et GOOSE pour ouvrir les disjoncteurs."
+  },
+  {
+    cat: "CONCEPTS",
+    q: "Que signifie OT (Operational Technology) ?",
+    correct: "L'ensemble des systèmes matériels et logiciels qui détectent ou provoquent des changements dans les processus physiques.",
+    wrong1:  "Une méthode de gestion des ressources humaines opérationnelles dans les usines 4.0.",
+    wrong2:  "Un système d'exploitation industriel alternatif à Windows pour les automates.",
+    joke:    "La technologie qui donne des ordres aux machines pendant que l'IT fait des slides PowerPoint.",
+    explain: "OT regroupe PLC, SCADA, DCS, RTU, HMI, capteurs… Elle s'oppose à l'IT (bureautique, ERP). La convergence OT/IT de l'Industrie 4.0 crée de nouvelles surfaces d'attaque à sécuriser."
+  },
+  {
+    cat: "MENACES",
+    q: "Qu'est-ce qu'une attaque sur la chaîne d'approvisionnement (supply chain) en contexte OT ?",
+    correct: "Compromettre un fournisseur de matériel ou de firmware pour atteindre la cible finale via des équipements piégés.",
+    wrong1:  "Voler physiquement des pièces détachées dans l'entrepôt de l'usine.",
+    wrong2:  "Pirater les camions de livraison connectés pour perturber l'approvisionnement.",
+    joke:    "Commander 10 000 Post-its jaunes à l'insu du service comptabilité pour paralyser la salle des serveurs.",
+    explain: "Le cas SolarWinds ou les failles dans des firmwares de PLC montrent que la supply chain est un vecteur critique. Il faut vérifier l'intégrité des équipements et firmwares dès la réception."
+  },
+  {
+    cat: "PRINCIPES",
+    q: "Comment s'applique le principe 'Zero Trust' aux environnements industriels ?",
+    correct: "Aucun équipement ou utilisateur n'est considéré de confiance par défaut ; chaque accès est vérifié et journalisé.",
+    wrong1:  "Supprimer tous les mots de passe pour simplifier l'accès aux systèmes de contrôle.",
+    wrong2:  "Bloquer intégralement l'accès Internet pour tous les employés de l'usine.",
+    joke:    "Le principe que le stagiaire applique naturellement à ses collègues dès son premier jour.",
+    explain: "Zero Trust en OT implique micro-segmentation, authentification forte, moindre privilège et surveillance continue. L'identité de la machine et de l'utilisateur est vérifiée à chaque session."
+  },
+  {
+    cat: "DÉTECTION",
+    q: "À quoi sert un SIEM dans un contexte de cybersécurité industrielle ?",
+    correct: "Collecter et corréler les logs de tous les équipements OT/IT pour détecter des comportements suspects.",
+    wrong1:  "Gérer l'inventaire automatisé des machines et équipements de l'usine.",
+    wrong2:  "Filtrer le trafic réseau malveillant entre le PLC et le HMI.",
+    joke:    "La grande boîte noire qui aspire des millions de logs que personne n'aura jamais le temps de lire.",
+    explain: "Un SIEM OT-aware intègre des parsers pour Modbus, DNP3, OPC UA et corrèle les anomalies (ex. : commande write_coil inhabituelle à 3h du matin) pour déclencher des alertes dans le SOC."
+  },
+  {
+    cat: "GESTION DES VULNÉRABILITÉS",
+    q: "Pourquoi faut-il éviter de connecter un PLC directement à Internet ?",
+    correct: "Les PLC ont peu de mécanismes de sécurité natifs et leurs vulnérabilités sont publiées dans des bases CVE accessibles.",
+    wrong1:  "La connexion Internet ralentit le cycle d'exécution du programme automate.",
+    wrong2:  "Les PLC modernes ne disposent pas de pile TCP/IP intégrée.",
+    joke:    "Le PLC risque de créer un compte Instagram et publier des photos de l'usine avec le hashtag #IndustrieConnectée.",
+    explain: "Des moteurs de recherche comme Shodan référencient des milliers de PLC exposés. Des CVE critiques (score CVSS 9+) affectent régulièrement des équipements Siemens, Schneider, Rockwell."
+  },
+  {
+    cat: "PRINCIPES",
+    q: "Qu'est-ce que le principe de moindre privilège appliqué à l'OT ?",
+    correct: "Accorder à chaque utilisateur et système uniquement les droits strictement nécessaires à sa fonction.",
+    wrong1:  "Réduire les salaires des équipes OT pour allouer plus de budget à la cybersécurité.",
+    wrong2:  "Installer la version la moins onéreuse des logiciels SCADA pour économiser les licences.",
+    joke:    "Autoriser le stagiaire à accéder à la machine à café, mais certainement pas aux serveurs de supervision.",
+    explain: "En OT, un opérateur n'a pas besoin de droits d'administration sur le SCADA. Des comptes fonctionnels cloisonnés réduisent la surface d'attaque en cas de compromission d'un compte."
+  },
+  {
+    cat: "TESTS DE SÉCURITÉ",
+    q: "Qu'est-ce qu'un pentest en environnement OT ?",
+    correct: "Un test d'intrusion contrôlé sur les systèmes industriels pour identifier les vulnérabilités avant un attaquant réel.",
+    wrong1:  "Un test de performance et de charge des équipements de production sous contrainte maximale.",
+    wrong2:  "Un audit de conformité réglementaire des installations industrielles critiques.",
+    joke:    "Quand le consultant arrive avec son laptop, demande le mot de passe WiFi et promet que 'ça ne casse rien'.",
+    explain: "Un pentest OT est très différent d'un pentest IT : les tests actifs (fuzzing, DoS) sont évités sur les systèmes réels. On privilégie des environnements de test ou des plages de maintenance planifiées."
+  },
+  {
+    cat: "NORMES",
+    q: "Que définit spécifiquement la norme IEC 62443-3-3 ?",
+    correct: "Les exigences de sécurité système (System Requirements) pour les IACS, organisées en 7 fondamentaux et Security Levels.",
+    wrong1:  "Les critères de certification individuelle des professionnels de la cybersécurité industrielle.",
+    wrong2:  "Les seuils de consommation électrique autorisés pour les équipements OT connectés.",
+    joke:    "La norme que chaque RSSI cite dans ses présentations mais qu'aucun être humain n'a lue intégralement.",
+    explain: "IEC 62443-3-3 définit 51 exigences système (SR) réparties en 7 Foundational Requirements : identification, contrôle d'accès, intégrité des données, confidentialité, flux restreint, réponse aux événements, disponibilité."
+  },
+  {
+    cat: "GESTION DES RISQUES",
+    q: "Qu'est-ce qu'une analyse de risque cyber en milieu OT ?",
+    correct: "Identifier les menaces et vulnérabilités des systèmes industriels, évaluer leur vraisemblance et leur impact métier pour prioriser les mesures.",
+    wrong1:  "Calculer la probabilité qu'un équipement tombe en panne lors d'une inspection annuelle.",
+    wrong2:  "Mesurer la résistance mécanique des automates aux chocs, vibrations et températures extrêmes.",
+    joke:    "La réunion de 4h où tout le monde s'accorde à dire 'oui c'est très risqué' mais repart sans plan d'action concret.",
+    explain: "Une analyse de risque OT (méthode EBIOS RM, ISA 62443-3-2…) doit intégrer les scénarios de cyberattaque ET leurs conséquences physiques : arrêt de production, pollution, blessures, pertes humaines."
+  },
+  {
+    cat: "INCIDENTS CÉLÈBRES",
+    q: "Qu'est-ce que le malware Triton / TRISIS (2017) ?",
+    correct: "Un malware ciblant les systèmes instrumentés de sécurité (SIS) Triconex pour désactiver les protections d'urgence d'une raffinerie.",
+    wrong1:  "Un ransomware visant les systèmes de gestion de la chaîne logistique des usines pétrochimiques.",
+    wrong2:  "Un outil de pentest open source pour les réseaux industriels DNP3.",
+    joke:    "Le nom du robot ménager piraté qui a décidé de faire grève au milieu de la production.",
+    explain: "Triton ciblait les SIS Schneider Triconex, dont le rôle est de déclencher des arrêts d'urgence en cas de danger. Le désactiver pourrait causer explosions ou libération de produits dangereux : une première mondiale."
+  }
+];
+
+// ════════════════════════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════════════════════════
+const TOTAL_QUESTIONS = 10;
+let state = {
+  questions: [],
+  current: 0,
+  score: 0,
+  answered: false,
+  charX: 0,
+  charY: 0,
+  charFrame: 0,
+  charDir: 1,
+  checkpoints: [],
+  phase: "walking",  // walking | question | ended
+  frameCount: 0,
+  bgOffset: 0,
+};
+
+// ════════════════════════════════════════════════════════════════════
+// CANVAS FACTORY RENDERER
+// ════════════════════════════════════════════════════════════════════
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+let W, H, animId;
+
+function resizeCanvas() {
+  W = canvas.width  = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+  state.charY = H * 0.62;
+  computeCheckpoints();
+}
+
+function computeCheckpoints() {
+  state.checkpoints = [];
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+    state.checkpoints.push(120 + (i / (TOTAL_QUESTIONS - 1)) * (W - 240));
+  }
+}
+
+// ── Palette
+const C = {
+  floor:    "#1a1c26",
+  floorHL:  "#22243a",
+  wall:     "#0e0f16",
+  wallHL:   "#16182a",
+  pipe1:    "#2a3040",
+  pipe2:    "#3a4560",
+  gear1:    "#c85000",
+  gear2:    "#ff6b00",
+  accent:   "#ff6b00",
+  term:     "#00e676",
+  termDim:  "#004d26",
+  red:      "#d50000",
+  yellow:   "#ffd700",
+  cyan:     "#00bcd4",
+};
+
+function drawFactory() {
+  // Background wall
+  ctx.fillStyle = C.wall;
+  ctx.fillRect(0, 0, W, H);
+
+  // Brick-like wall tiles
+  ctx.strokeStyle = C.wallHL;
+  ctx.lineWidth = 1;
+  const bW = 60, bH = 24;
+  for (let y = 0; y < H * 0.55; y += bH) {
+    for (let x = (Math.floor(y/bH) % 2 === 0 ? 0 : -bW/2); x < W + bW; x += bW) {
+      ctx.strokeRect(x - (state.bgOffset * 0.2 % bW), y, bW, bH);
+    }
+  }
+
+  // Floor
+  ctx.fillStyle = C.floor;
+  ctx.fillRect(0, H * 0.66, W, H * 0.34);
+  // Floor lines (perspective)
+  ctx.strokeStyle = C.floorHL;
+  ctx.lineWidth = 1;
+  for (let x = -80; x < W + 80; x += 80) {
+    const ox = x - (state.bgOffset * 0.6 % 80);
+    ctx.beginPath();
+    ctx.moveTo(ox, H * 0.66);
+    ctx.lineTo(ox - 30, H);
+    ctx.stroke();
+  }
+  for (let y = H * 0.66; y < H; y += 30) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Ceiling pipes
+  drawPipes();
+  // Machines
+  drawMachines();
+  // Conveyor belt
+  drawConveyor();
+  // Warning stripes at floor edge
+  drawStripes();
+}
+
+function drawPipes() {
+  const offset = state.bgOffset * 0.4;
+  // Main horizontal pipe
+  ctx.fillStyle = C.pipe2;
+  ctx.fillRect(0, 28, W, 14);
+  ctx.fillStyle = C.pipe1;
+  ctx.fillRect(0, 30, W, 4);
+
+  // Vertical drop pipes
+  for (let x = 80; x < W + 80; x += 160) {
+    const px = x - (offset % 160);
+    ctx.fillStyle = C.pipe2;
+    ctx.fillRect(px - 5, 42, 10, 60);
+    // Valve
+    ctx.fillStyle = C.gear1;
+    ctx.beginPath();
+    ctx.arc(px, 90, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawMachines() {
+  const offset = state.bgOffset * 0.5;
+  const machines = [
+    { dx: 0,   w: 90,  h: 140, col: "#1a1e2e" },
+    { dx: 220, w: 70,  h: 100, col: "#161a28" },
+    { dx: 420, w: 110, h: 160, col: "#1c2030" },
+    { dx: 640, w: 80,  h: 120, col: "#181c2a" },
+    { dx: 820, w: 100, h: 150, col: "#1a1e2e" },
+  ];
+  const spacing = 320;
+  for (let rep = -1; rep < Math.ceil(W/spacing) + 2; rep++) {
+    machines.forEach(m => {
+      const bx = rep * spacing + m.dx - (offset % spacing);
+      const by = H * 0.66 - m.h;
+      // Machine body
+      ctx.fillStyle = m.col;
+      ctx.fillRect(bx, by, m.w, m.h);
+      ctx.strokeStyle = "#2a3050";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by, m.w, m.h);
+      // Screen / panel on machine
+      ctx.fillStyle = "#0a0e1a";
+      ctx.fillRect(bx + 10, by + 14, m.w - 20, 28);
+      // Blinking light
+      const lightOn = Math.floor(state.frameCount / 30 + rep + m.dx) % 2 === 0;
+      ctx.fillStyle = lightOn ? "#00e676" : "#003a1a";
+      ctx.beginPath();
+      ctx.arc(bx + m.w - 12, by + 10, 4, 0, Math.PI * 2);
+      ctx.fill();
+      // Red warning light
+      const r2 = Math.floor(state.frameCount / 45 + rep) % 3 === 0;
+      ctx.fillStyle = r2 ? "#ff1744" : "#3a0010";
+      ctx.beginPath();
+      ctx.arc(bx + m.w - 24, by + 10, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}
+
+function drawConveyor() {
+  const beltY = H * 0.66;
+  const offset = (state.bgOffset * 1.2) % 32;
+  // Belt body
+  const grad = ctx.createLinearGradient(0, beltY, 0, beltY + 20);
+  grad.addColorStop(0, "#2a2d3e");
+  grad.addColorStop(1, "#1a1c28");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, beltY, W, 20);
+  // Belt lines
+  ctx.strokeStyle = "#3a3d54";
+  ctx.lineWidth = 2;
+  for (let x = -offset; x < W; x += 32) {
+    ctx.beginPath();
+    ctx.moveTo(x, beltY);
+    ctx.lineTo(x, beltY + 20);
+    ctx.stroke();
+  }
+  // Belt rollers at edges
+  ctx.fillStyle = "#444";
+  ctx.beginPath(); ctx.arc(0, beltY + 10, 10, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W, beltY + 10, 10, 0, Math.PI*2); ctx.fill();
+}
+
+function drawStripes() {
+  const y = H * 0.66 + 20;
+  ctx.fillStyle = "#ffd700";
+  for (let x = 0; x < W; x += 24) {
+    ctx.fillRect(x, y, 12, 3);
+  }
+}
+
+// ── Rotating gears (decorative)
+function drawGears() {
+  const angle = state.frameCount * 0.03;
+  const gears = [
+    { x: 60,   y: H * 0.35, r: 28, teeth: 8, speed: 1  },
+    { x: 110,  y: H * 0.35, r: 18, teeth: 6, speed: -1.6 },
+    { x: W-80, y: H * 0.35, r: 32, teeth: 9, speed: 0.8 },
+    { x: W-130,y: H * 0.35, r: 20, teeth: 7, speed: -1.4 },
+  ];
+  gears.forEach(g => {
+    drawGear(g.x, g.y, g.r, g.teeth, angle * g.speed);
+  });
+}
+
+function drawGear(x, y, r, teeth, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = C.gear1;
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    const a1 = (i / teeth) * Math.PI * 2;
+    const a2 = ((i + 0.4) / teeth) * Math.PI * 2;
+    const a3 = ((i + 0.6) / teeth) * Math.PI * 2;
+    const a4 = ((i + 1) / teeth) * Math.PI * 2;
+    ctx.lineTo(Math.cos(a1)*r, Math.sin(a1)*r);
+    ctx.lineTo(Math.cos(a2)*(r+8), Math.sin(a2)*(r+8));
+    ctx.lineTo(Math.cos(a3)*(r+8), Math.sin(a3)*(r+8));
+    ctx.lineTo(Math.cos(a4)*r, Math.sin(a4)*r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = C.gear2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1a1c26";
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ── Terminal screens (checkpoints)
+function drawCheckpoints() {
+  const screenW = 54, screenH = 38;
+  state.checkpoints.forEach((cx, i) => {
+    const reached = i < state.current;
+    const current = i === state.current && state.phase === "question";
+    const screenX = cx - screenW / 2;
+    const screenY = H * 0.38;
+    // Stand
+    ctx.fillStyle = "#1a1c26";
+    ctx.fillRect(cx - 4, screenY + screenH, 8, 40);
+    ctx.fillRect(cx - 16, screenY + screenH + 36, 32, 6);
+    // Screen housing
+    ctx.fillStyle = reached ? "#0d2b1a" : current ? "#1a2a10" : "#101220";
+    ctx.fillRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
+    ctx.strokeStyle = reached ? "#00c853" : current ? C.accent : "#2a2d3e";
+    ctx.lineWidth = current ? 2 : 1;
+    ctx.strokeRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
+    // Screen content
+    ctx.fillStyle = reached ? "#003a1a" : current ? "#1a3000" : "#0a0c16";
+    ctx.fillRect(screenX, screenY, screenW, screenH);
+
+    if (reached) {
+      ctx.fillStyle = "#00c853";
+      ctx.font = "bold 16px Courier New";
+      ctx.textAlign = "center";
+      ctx.fillText("✓", cx, screenY + screenH/2 + 6);
+    } else if (current) {
+      // Blinking "?"
+      if (Math.floor(state.frameCount / 15) % 2 === 0) {
+        ctx.fillStyle = C.accent;
+        ctx.font = "bold 18px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("?", cx, screenY + screenH/2 + 7);
+      }
+    } else {
+      // Idle screen flicker
+      if (Math.random() < 0.02) {
+        ctx.fillStyle = C.termDim;
+        ctx.fillRect(screenX + 4, screenY + 4, screenW - 8, 4);
+      }
+      ctx.fillStyle = "#1a2030";
+      for (let l = 0; l < 3; l++) {
+        ctx.fillRect(screenX + 4, screenY + 6 + l * 10, screenW - 8, 3);
+      }
+    }
+    ctx.textAlign = "left";
+
+    // Number badge
+    ctx.fillStyle = reached ? "#00c853" : current ? C.accent : "#333";
+    ctx.beginPath();
+    ctx.arc(cx, screenY - 12, 9, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 10px Courier New";
+    ctx.textAlign = "center";
+    ctx.fillText(i + 1, cx, screenY - 8);
+    ctx.textAlign = "left";
+  });
+}
+
+// ── Character (pixel-art style drawn with canvas)
+function drawCharacter() {
+  const x = state.charX;
+  const y = state.charY;
+  const frame = Math.floor(state.frameCount / 8) % 4;
+  const walk = state.phase === "walking";
+  const dir = state.charDir;
+
+  ctx.save();
+  ctx.translate(x, y);
+  if (dir < 0) { ctx.scale(-1, 1); }
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 14, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Legs (walking animation)
+  const legSwing = walk ? Math.sin(state.frameCount * 0.3) * 6 : 0;
+  ctx.fillStyle = "#1a3a6a";
+  // Left leg
+  ctx.fillRect(-7, 12, 6, 14 + (walk ? Math.cos(state.frameCount * 0.3) * 3 : 0));
+  // Right leg
+  ctx.fillRect(1, 12, 6, 14 - (walk ? Math.cos(state.frameCount * 0.3) * 3 : 0));
+
+  // Boots
+  ctx.fillStyle = "#111";
+  ctx.fillRect(-8, 24, 8, 6);
+  ctx.fillRect(0, 24, 8, 6);
+
+  // Body (hazmat suit style)
+  ctx.fillStyle = "#ff8c00";
+  ctx.fillRect(-9, -4, 18, 18);
+  // Suit details
+  ctx.fillStyle = "#cc6600";
+  ctx.fillRect(-9, 8, 18, 2);
+  ctx.fillRect(-3, -4, 6, 18);
+  // Chest badge
+  ctx.fillStyle = "#1a3a6a";
+  ctx.fillRect(-7, -2, 6, 7);
+  ctx.fillStyle = "#4fc3f7";
+  ctx.fillRect(-6, -1, 4, 2);
+
+  // Arms (swing with walking)
+  const armSwing = walk ? Math.sin(state.frameCount * 0.3) * 5 : 0;
+  ctx.fillStyle = "#ff8c00";
+  ctx.fillRect(-14, -2 + armSwing, 6, 12);
+  ctx.fillRect(8, -2 - armSwing, 6, 12);
+
+  // Gloves
+  ctx.fillStyle = "#222";
+  ctx.fillRect(-14, 8 + armSwing, 6, 5);
+  ctx.fillRect(8, 8 - armSwing, 6, 5);
+
+  // Helmet
+  ctx.fillStyle = "#f5f5f5";
+  ctx.beginPath();
+  ctx.arc(0, -12, 11, 0, Math.PI * 2);
+  ctx.fill();
+  // Visor
+  ctx.fillStyle = "#00bcd4";
+  ctx.beginPath();
+  ctx.ellipse(0, -11, 8, 6, 0, 0, Math.PI);
+  ctx.fill();
+  // Visor glare
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillRect(-4, -15, 3, 3);
+
+  // Antenna on helmet
+  ctx.strokeStyle = "#ff6b00";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -23);
+  ctx.lineTo(0, -16);
+  ctx.stroke();
+  ctx.fillStyle = state.phase === "question" ? "#ff0000" : "#ff6b00";
+  ctx.beginPath();
+  ctx.arc(0, -25, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// ── Particles / sparks
+let particles = [];
+function spawnSpark(x, y, correct) {
+  for (let i = 0; i < 12; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.8) * 5,
+      life: 40,
+      col: correct ? "#00e676" : "#ff1744",
+    });
+  }
+}
+function updateParticles() {
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.15;
+    p.life--;
+    ctx.globalAlpha = p.life / 40;
+    ctx.fillStyle = p.col;
+    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+  });
+  ctx.globalAlpha = 1;
+}
+
+// ── HUD overlay text
+function drawHUDOverlay() {
+  if (state.phase === "walking") {
+    const next = state.checkpoints[state.current];
+    const dist = Math.abs(next - state.charX);
+    if (dist < 120) {
+      ctx.fillStyle = `rgba(255,107,0,${0.7 - dist/180})`;
+      ctx.font = "bold 13px Courier New";
+      ctx.textAlign = "center";
+      ctx.fillText("▼ TERMINAL DE CONTRÔLE", next, H * 0.32);
+      ctx.textAlign = "left";
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// GAME LOOP
+// ════════════════════════════════════════════════════════════════════
+function gameLoop() {
+  animId = requestAnimationFrame(gameLoop);
+  state.frameCount++;
+
+  ctx.clearRect(0, 0, W, H);
+  drawFactory();
+  drawGears();
+  drawCheckpoints();
+  drawCharacter();
+  updateParticles();
+  drawHUDOverlay();
+
+  if (state.phase === "walking") {
+    const target = state.checkpoints[state.current];
+    const dx = target - state.charX;
+    if (Math.abs(dx) > 3) {
+      state.charX += dx * 0.045;
+      state.charDir = dx > 0 ? 1 : -1;
+      state.bgOffset += state.charDir * 1.2;
+    } else {
+      state.charX = target;
+      // Arrived at checkpoint — show question
+      state.phase = "question";
+      showQuestion();
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// QUESTION LOGIC
+// ════════════════════════════════════════════════════════════════════
+function showQuestion() {
+  const q = state.questions[state.current];
+  document.getElementById("q-num").textContent = `Q ${state.current + 1}/10`;
+  document.getElementById("q-category").textContent = q.cat;
+  document.getElementById("q-text").textContent = q.q;
+
+  // Shuffle 4 choices
+  const choices = [
+    { text: q.correct, isCorrect: true,  emoji: "" },
+    { text: q.wrong1,  isCorrect: false, emoji: "" },
+    { text: q.wrong2,  isCorrect: false, emoji: "" },
+    { text: q.joke,    isCorrect: false, emoji: " 😄" },
+  ];
+  shuffle(choices);
+
+  const letters = ["A", "B", "C", "D"];
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  choices.forEach((c, i) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.innerHTML = `<div class="choice-inner"><span class="choice-letter">${letters[i]}</span><span>${c.text}${c.emoji}</span></div>`;
+    btn.dataset.correct = c.isCorrect;
+    btn.onclick = () => answer(btn, choices, c.isCorrect, q);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById("feedback").className = "feedback-box";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("btn-next").style.display = "none";
+  state.answered = false;
+  document.getElementById("question-overlay").classList.add("visible");
+  updateHUD();
+}
+
+function answer(btn, choices, isCorrect, q) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const allBtns = document.querySelectorAll(".choice-btn");
+  allBtns.forEach(b => { b.disabled = true; });
+
+  if (isCorrect) {
+    btn.classList.add("correct");
+    state.score++;
+    spawnSpark(state.charX, state.charY - 20, true);
+    const fb = document.getElementById("feedback");
+    fb.className = "feedback-box correct";
+    fb.innerHTML = `✅ Exact ! ${q.explain}`;
+  } else {
+    btn.classList.add("wrong");
+    spawnSpark(state.charX, state.charY - 20, false);
+    // Reveal correct
+    allBtns.forEach(b => {
+      if (b.dataset.correct === "true") b.classList.add("reveal");
+    });
+    const fb = document.getElementById("feedback");
+    fb.className = "feedback-box wrong";
+    fb.innerHTML = `❌ Pas tout à fait… ${q.explain}`;
+  }
+
+  document.getElementById("btn-next").style.display = "block";
+  updateHUD();
+}
+
+function nextQuestion() {
+  document.getElementById("question-overlay").classList.remove("visible");
+  state.current++;
+  updateHUD();
+
+  if (state.current >= TOTAL_QUESTIONS) {
+    setTimeout(showEnd, 600);
+  } else {
+    state.phase = "walking";
+  }
+}
+
+function updateHUD() {
+  document.getElementById("hud-q").textContent = state.current;
+  document.getElementById("hud-score").textContent = state.score;
+  document.getElementById("progress-bar").style.width = (state.current / TOTAL_QUESTIONS * 100) + "%";
+}
+
+// ════════════════════════════════════════════════════════════════════
+// START / END / RESTART
+// ════════════════════════════════════════════════════════════════════
+function startGame() {
+  // Pick 10 random questions
+  const pool = [...QUESTIONS];
+  shuffle(pool);
+  state.questions = pool.slice(0, TOTAL_QUESTIONS);
+  state.current = 0;
+  state.score = 0;
+  state.phase = "walking";
+  state.frameCount = 0;
+  state.bgOffset = 0;
+  particles = [];
+
+  resizeCanvas();
+  state.charX = -40;
+  state.charY = H * 0.62;
+  state.charDir = 1;
+
+  showScreen("game-screen");
+  updateHUD();
+  if (animId) cancelAnimationFrame(animId);
+  gameLoop();
+}
+
+function showEnd() {
+  cancelAnimationFrame(animId);
+  const s = state.score;
+  document.getElementById("end-score").textContent = s;
+
+  let title, msg, medals;
+  if (s === 10) {
+    title = "🏆 EXPERT EN CYBERSÉCURITÉ OT !";
+    msg = "Score parfait ! Vous maîtrisez parfaitement la cybersécurité industrielle. L'usine est entre de bonnes mains !";
+    medals = "🏆🥇⭐⭐⭐";
+  } else if (s >= 8) {
+    title = "🥇 TRÈS BON SCORE !";
+    msg = "Excellente maîtrise ! Quelques points à consolider, mais vous êtes clairement à l'aise avec l'OT/ICS.";
+    medals = "🥇⭐⭐⭐";
+  } else if (s >= 6) {
+    title = "🥈 BON NIVEAU !";
+    msg = "De bonnes bases en cybersécurité industrielle. Encore quelques révisions et vous serez au top !";
+    medals = "🥈⭐⭐";
+  } else if (s >= 4) {
+    title = "🥉 EN PROGRESSION";
+    msg = "Des notions acquises, mais il reste du chemin. Consultez les normes IEC 62443 et continuez à pratiquer !";
+    medals = "🥉⭐";
+  } else {
+    title = "🔧 EN FORMATION";
+    msg = "La cybersécurité OT est un domaine complexe. Ne vous découragez pas, relancez et apprenez de chaque question !";
+    medals = "🎓";
+  }
+
+  document.getElementById("end-title").textContent = title;
+  document.getElementById("end-message").textContent = msg;
+  document.getElementById("end-medals").textContent = medals;
+  showScreen("end-screen");
+}
+
+function restartGame() {
+  showScreen("intro-screen");
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// ════════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+window.addEventListener("resize", () => { resizeCanvas(); });
+window.addEventListener("load", () => { resizeCanvas(); });
+</script>
+</body>
+</html>

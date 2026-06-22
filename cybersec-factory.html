@@ -357,6 +357,92 @@
 
   /* INTRO decorative factory icons */
   .factory-row { display: flex; gap: 16px; justify-content: center; font-size: 1.5rem; margin-bottom: 20px; }
+
+  /* ── TRANSITION OVERLAY ── */
+  #transition-overlay {
+    position: absolute; inset: 0; top: 48px;
+    background: var(--ws-indigo-950);
+    z-index: 300;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+    overflow: hidden;
+  }
+  #transition-overlay.active { opacity: 1; pointer-events: all; }
+  .trans-bg-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(90,43,224,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(90,43,224,0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .trans-scan-line {
+    position: absolute; left: 0; right: 0; height: 2px; top: 0;
+    background: var(--ws-green-400);
+    box-shadow: 0 0 14px var(--ws-green-400), 0 0 40px rgba(4,240,106,0.3);
+    pointer-events: none;
+  }
+  #transition-overlay.active .trans-scan-line { animation: transScan 1.2s linear forwards; }
+  @keyframes transScan { from { top: 0; } to { top: 100%; } }
+  .trans-content {
+    position: relative; z-index: 2; text-align: center;
+    padding: 40px 60px;
+    border: 1px solid rgba(4,240,106,0.2); border-top: 3px solid var(--ws-green-400);
+    background: rgba(21,9,57,0.92);
+    min-width: 300px; max-width: 520px; width: 88%;
+  }
+  #transition-overlay.active .trans-content { animation: transIn 0.35s ease; }
+  @keyframes transIn {
+    from { transform: translateY(24px) scale(0.96); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .trans-label { font-family: var(--ws-font-mono); font-size: 0.68rem; letter-spacing: 5px; color: rgba(255,255,255,0.35); text-transform: uppercase; margin-bottom: 12px; }
+  .trans-num { font-family: var(--ws-font-display); font-size: clamp(2.8rem,8vw,4.5rem); font-weight: 900; color: var(--ws-green-400); text-shadow: 0 0 40px rgba(4,240,106,0.5); line-height: 1; margin-bottom: 10px; }
+  .trans-cat { font-family: var(--ws-font-mono); font-size: 0.92rem; letter-spacing: 5px; color: rgba(92,245,158,0.85); text-transform: uppercase; }
+  .trans-cat::before, .trans-cat::after { content: ' ◈ '; color: var(--ws-green-400); opacity: 0.5; }
+  .trans-progress { margin-top: 28px; height: 2px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .trans-progress-fill { height: 100%; background: linear-gradient(90deg,var(--ws-green-400),var(--ws-green-300)); width: 0%; }
+  #transition-overlay.active .trans-progress-fill { animation: transBar 1.2s linear forwards; }
+  @keyframes transBar { from { width: 0%; } to { width: 100%; } }
+
+  /* ── FLASH OVERLAY ── */
+  #flash-overlay { position: absolute; inset: 0; top: 48px; pointer-events: none; z-index: 250; opacity: 0; }
+  @keyframes flashOut { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #flash-overlay.flash-green { background: rgba(4,240,106,0.28); animation: flashOut 0.7s ease forwards; }
+  #flash-overlay.flash-red   { background: rgba(213,0,0,0.28);   animation: flashOut 0.7s ease forwards; }
+
+  /* ── ACCESS MESSAGE ── */
+  #access-msg { position: absolute; inset: 0; top: 48px; pointer-events: none; z-index: 256; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  @keyframes accessAnim {
+    0%  { opacity: 0; transform: scale(0.75); }
+    15% { opacity: 1; transform: scale(1.06); }
+    75% { opacity: 1; transform: scale(1); }
+    100%{ opacity: 0; transform: scale(0.92); }
+  }
+  #access-msg.show { animation: accessAnim 1.2s ease forwards; }
+  #access-text { font-family: var(--ws-font-mono); font-size: clamp(1rem,3.5vw,1.8rem); font-weight: 700; letter-spacing: 5px; padding: 14px 36px; border-width: 2px; border-style: solid; text-transform: uppercase; }
+
+  /* ── SCREEN SHAKE ── */
+  @keyframes shakeAnim {
+    0%,100% { transform: translateX(0); }
+    15%     { transform: translateX(-10px) rotate(-0.4deg); }
+    30%     { transform: translateX(9px) rotate(0.3deg); }
+    50%     { transform: translateX(-6px); }
+    70%     { transform: translateX(5px); }
+    85%     { transform: translateX(-2px); }
+  }
+  .shake { animation: shakeAnim 0.45s ease; }
+
+  /* ── SCORE BUMP ── */
+  @keyframes scoreBump { 0%,100% { transform: scale(1); } 40% { transform: scale(1.7); } }
+  .score-bump { animation: scoreBump 0.38s ease; }
+
+  /* ── END SCREEN EXTRAS ── */
+  #end-fireworks-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  #end-screen { position: relative; overflow: hidden; }
+  #end-screen > *:not(#end-fireworks-canvas) { position: relative; z-index: 1; }
+  @keyframes countUp { from { transform: scale(1.3); opacity: 0.5; } to { transform: scale(1); opacity: 1; } }
+  #end-medals span { display: inline-block; opacity: 0; transform: scale(0) rotate(-30deg); }
+  #end-medals span.pop { animation: starPop 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; opacity: 1; }
+  @keyframes starPop { from { opacity: 0; transform: scale(0) rotate(-30deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 </style>
 </head>
 <body>
@@ -413,11 +499,27 @@
       <div class="feedback-box" id="feedback"></div>
       <button class="btn-next" id="btn-next" onclick="nextQuestion()">CONTINUER →</button>
     </div>
+  <!-- FLASH -->
+  <div id="flash-overlay"></div>
+  <!-- ACCESS MESSAGE -->
+  <div id="access-msg"><div id="access-text"></div></div>
+  <!-- TRANSITION -->
+  <div id="transition-overlay">
+    <div class="trans-bg-grid"></div>
+    <div class="trans-scan-line"></div>
+    <div class="trans-content">
+      <div class="trans-label">Prochaine épreuve</div>
+      <div class="trans-num" id="trans-num">1</div>
+      <div class="trans-cat" id="trans-cat">CATÉGORIE</div>
+      <div class="trans-progress"><div class="trans-progress-fill"></div></div>
+    </div>
+  </div>
   </div>
 </div>
 
 <!-- ══════════════════════════════════ END ══════════════════════════════════ -->
 <div id="end-screen" class="screen">
+  <canvas id="end-fireworks-canvas"></canvas>
   <div class="end-title" id="end-title">MISSION ACCOMPLIE</div>
   <div class="end-medals" id="end-medals">🏆</div>
   <div class="end-score-wrap">
@@ -728,9 +830,10 @@ let state = {
   charFrame: 0,
   charDir: 1,
   checkpoints: [],
-  phase: "walking",  // walking | question | ended
+  phase: "walking",  // walking | arriving | question | ended
   frameCount: 0,
   bgOffset: 0,
+  arrivalTimer: 0,
 };
 
 // ════════════════════════════════════════════════════════════════════
@@ -1059,12 +1162,16 @@ function drawCheckpoints() {
   const screenW = 54, screenH = 38;
   state.checkpoints.forEach((cx, i) => {
     const reached = i < state.current;
-    const current = i === state.current && state.phase === "question";
+    const isArriving = i === state.current && state.phase === "arriving";
+    const isCurrent = i === state.current && (state.phase === "question" || isArriving);
     const screenX = cx - screenW / 2;
     const screenY = H * 0.38;
-    // Beacon light beam for current checkpoint
-    if (current) {
-      const beamAlpha = 0.18 + 0.12 * Math.sin(state.frameCount * 0.07);
+
+    // Beacon light beam
+    if (isCurrent) {
+      const beamAlpha = isArriving
+        ? (1 - state.arrivalTimer / 55) * 0.35
+        : 0.18 + 0.12 * Math.sin(state.frameCount * 0.07);
       const beamGrad = ctx.createLinearGradient(cx, H * 0.08, cx, screenY - 4);
       beamGrad.addColorStop(0, `rgba(4,240,106,0)`);
       beamGrad.addColorStop(1, `rgba(4,240,106,${beamAlpha})`);
@@ -1076,14 +1183,27 @@ function drawCheckpoints() {
     ctx.fillStyle = "#2D1380";
     ctx.fillRect(cx - 4, screenY + screenH, 8, 40);
     ctx.fillRect(cx - 16, screenY + screenH + 36, 32, 6);
+
+    // Glow ring during arrival
+    if (isArriving) {
+      const prog = 1 - state.arrivalTimer / 55;
+      ctx.shadowColor = "#04F06A";
+      ctx.shadowBlur = 10 + prog * 16;
+      ctx.strokeStyle = `rgba(4,240,106,${0.35 + prog * 0.55})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(screenX - 7, screenY - 7, screenW + 14, screenH + 14);
+      ctx.shadowBlur = 0;
+    }
+
     // Screen housing
-    ctx.fillStyle = reached ? "#032b14" : current ? "#0d2000" : "#1E0D57";
+    ctx.fillStyle = reached ? "#032b14" : isCurrent ? "#0d2000" : "#1E0D57";
     ctx.fillRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
-    ctx.strokeStyle = reached ? C.accent : current ? C.accent : "#36169B";
-    ctx.lineWidth = current ? 2 : 1;
+    ctx.strokeStyle = reached ? C.accent : isCurrent ? C.accent : "#36169B";
+    ctx.lineWidth = isCurrent ? 2 : 1;
     ctx.strokeRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
+
     // Screen content
-    ctx.fillStyle = reached ? "#01220d" : current ? "#021000" : "#150939";
+    ctx.fillStyle = reached ? "#01220d" : isCurrent ? "#021000" : "#150939";
     ctx.fillRect(screenX, screenY, screenW, screenH);
 
     if (reached) {
@@ -1091,7 +1211,26 @@ function drawCheckpoints() {
       ctx.font = "bold 16px 'IBM Plex Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText("✓", cx, screenY + screenH/2 + 6);
-    } else if (current) {
+    } else if (isArriving) {
+      const prog = 1 - state.arrivalTimer / 55;
+      // Scan fill
+      ctx.fillStyle = `rgba(4,240,106,${0.04 + prog * 0.16})`;
+      ctx.fillRect(screenX, screenY, screenW, screenH * prog);
+      // Moving scan line
+      const sl = screenY + prog * screenH;
+      ctx.shadowColor = "#04F06A";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#04F06A";
+      ctx.fillRect(screenX, Math.min(sl, screenY + screenH - 2), screenW, 2);
+      ctx.shadowBlur = 0;
+      // Boot text
+      if (prog > 0.55) {
+        ctx.fillStyle = `rgba(4,240,106,${(prog - 0.55) * 2.2})`;
+        ctx.font = "bold 7px 'IBM Plex Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("BOOT...", cx, screenY + screenH - 4);
+      }
+    } else if (isCurrent) {
       // Blinking "?"
       if (Math.floor(state.frameCount / 15) % 2 === 0) {
         ctx.fillStyle = C.accent;
@@ -1113,7 +1252,7 @@ function drawCheckpoints() {
     ctx.textAlign = "left";
 
     // Number badge
-    ctx.fillStyle = reached ? C.accent : current ? C.accent : "#36169B";
+    ctx.fillStyle = reached ? C.accent : isCurrent ? C.accent : "#36169B";
     ctx.beginPath();
     ctx.arc(cx, screenY - 12, 9, 0, Math.PI*2);
     ctx.fill();
@@ -1211,6 +1350,8 @@ function drawCharacter() {
 
 // ── Particles / sparks
 let particles = [];
+let fwAnimId = null;
+let fwParts = [];
 function spawnSpark(x, y, correct) {
   for (let i = 0; i < 12; i++) {
     particles.push({
@@ -1238,7 +1379,18 @@ function updateParticles() {
 
 // ── HUD overlay text
 function drawHUDOverlay() {
-  if (state.phase === "walking") {
+  if (state.phase === "arriving") {
+    const next = state.checkpoints[state.current];
+    const prog = 1 - state.arrivalTimer / 55;
+    const msgs = ["CONNEXION...", "AUTHENTIFICATION...", "TERMINAL ACTIVÉ ✓"];
+    const msg = msgs[Math.min(Math.floor(prog * 3), 2)];
+    const pulse = 0.6 + 0.4 * Math.abs(Math.sin(state.frameCount * 0.18));
+    ctx.fillStyle = `rgba(4,240,106,${pulse})`;
+    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(msg, next, H * 0.32);
+    ctx.textAlign = "left";
+  } else if (state.phase === "walking") {
     const next = state.checkpoints[state.current];
     const dist = Math.abs(next - state.charX);
     if (dist < 120) {
@@ -1277,7 +1429,12 @@ function gameLoop() {
       state.bgOffset += state.charDir * 1.2;
     } else {
       state.charX = target;
-      // Arrived at checkpoint — show question
+      state.phase = "arriving";
+      state.arrivalTimer = 55;
+    }
+  } else if (state.phase === "arriving") {
+    state.arrivalTimer--;
+    if (state.arrivalTimer <= 0) {
       state.phase = "question";
       showQuestion();
     }
@@ -1333,12 +1490,15 @@ function answer(btn, choices, isCorrect, q) {
     btn.classList.add("correct");
     state.score++;
     spawnSpark(state.charX, state.charY - 20, true);
+    spawnSpark(state.charX + 28, state.charY - 40, true);
+    spawnSpark(state.charX - 28, state.charY - 35, true);
     const fb = document.getElementById("feedback");
     fb.className = "feedback-box correct";
     fb.innerHTML = `✅ Exact ! ${q.explain}`;
   } else {
     btn.classList.add("wrong");
     spawnSpark(state.charX, state.charY - 20, false);
+    spawnSpark(state.charX + 22, state.charY - 38, false);
     // Reveal correct
     allBtns.forEach(b => {
       if (b.dataset.correct === "true") b.classList.add("reveal");
@@ -1346,6 +1506,15 @@ function answer(btn, choices, isCorrect, q) {
     const fb = document.getElementById("feedback");
     fb.className = "feedback-box wrong";
     fb.innerHTML = `❌ Pas tout à fait… ${q.explain}`;
+  }
+
+  showFlash(isCorrect);
+  showAccessMessage(isCorrect);
+  if (!isCorrect) {
+    const panel = document.querySelector(".question-panel");
+    panel.classList.remove("shake");
+    void panel.offsetWidth;
+    panel.classList.add("shake");
   }
 
   document.getElementById("btn-next").style.display = "block";
@@ -1359,14 +1528,21 @@ function nextQuestion() {
 
   if (state.current >= TOTAL_QUESTIONS) {
     setTimeout(showEnd, 600);
-  } else {
-    state.phase = "walking";
+    return;
   }
+
+  showTransition(() => { state.phase = "walking"; });
 }
 
 function updateHUD() {
   document.getElementById("hud-q").textContent = state.current;
-  document.getElementById("hud-score").textContent = state.score;
+  const scoreEl = document.getElementById("hud-score");
+  if (parseInt(scoreEl.textContent) !== state.score) {
+    scoreEl.textContent = state.score;
+    scoreEl.classList.remove("score-bump");
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add("score-bump");
+  }
   document.getElementById("progress-bar").style.width = (state.current / TOTAL_QUESTIONS * 100) + "%";
 }
 
@@ -1384,6 +1560,11 @@ function startGame() {
   state.frameCount = 0;
   state.bgOffset = 0;
   particles = [];
+  fwParts = [];
+  if (fwAnimId) { cancelAnimationFrame(fwAnimId); fwAnimId = null; }
+  const fwCv = document.getElementById("end-fireworks-canvas");
+  if (fwCv) { const c2 = fwCv.getContext("2d"); c2.clearRect(0, 0, fwCv.width, fwCv.height); }
+  state.arrivalTimer = 0;
 
   resizeCanvas();
   state.charX = -40;
@@ -1426,8 +1607,32 @@ function showEnd() {
 
   document.getElementById("end-title").textContent = title;
   document.getElementById("end-message").textContent = msg;
-  document.getElementById("end-medals").textContent = medals;
   showScreen("end-screen");
+
+  // Animate medals
+  const medalsEl = document.getElementById("end-medals");
+  medalsEl.innerHTML = "";
+  [...medals].forEach((em, idx) => {
+    const span = document.createElement("span");
+    span.textContent = em;
+    medalsEl.appendChild(span);
+    setTimeout(() => span.classList.add("pop"), 200 + idx * 220);
+  });
+
+  // Animate score count-up
+  const scoreEl = document.getElementById("end-score");
+  scoreEl.textContent = "0";
+  let count = 0;
+  const iv = setInterval(() => {
+    count++;
+    scoreEl.textContent = count;
+    scoreEl.style.animation = "none";
+    void scoreEl.offsetWidth;
+    scoreEl.style.animation = "countUp 0.25s ease";
+    if (count >= s) clearInterval(iv);
+  }, 180);
+
+  if (s >= 8) setTimeout(() => startFireworks(s === 10), 400);
 }
 
 function restartGame() {
@@ -1448,6 +1653,79 @@ function shuffle(arr) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+function showFlash(correct) {
+  const el = document.getElementById("flash-overlay");
+  el.className = "";
+  void el.offsetWidth;
+  el.className = correct ? "flash-green" : "flash-red";
+}
+
+function showAccessMessage(correct) {
+  const msg = document.getElementById("access-msg");
+  const text = document.getElementById("access-text");
+  text.textContent = correct ? "ACCÈS AUTORISÉ" : "ACCÈS REFUSÉ";
+  text.style.color = correct ? "#04F06A" : "#ff1744";
+  text.style.borderColor = correct ? "rgba(4,240,106,0.7)" : "rgba(213,0,0,0.7)";
+  text.style.background = correct ? "rgba(4,240,106,0.08)" : "rgba(213,0,0,0.08)";
+  msg.className = "";
+  void msg.offsetWidth;
+  msg.className = "show";
+}
+
+function showTransition(callback) {
+  const q = state.questions[state.current];
+  const overlay = document.getElementById("transition-overlay");
+  document.getElementById("trans-num").textContent = state.current + 1;
+  document.getElementById("trans-cat").textContent = q.cat;
+  overlay.classList.remove("active");
+  void overlay.offsetWidth;
+  overlay.classList.add("active");
+  setTimeout(() => {
+    overlay.classList.remove("active");
+    setTimeout(callback, 300);
+  }, 1200);
+}
+
+function startFireworks(perfect) {
+  const cv = document.getElementById("end-fireworks-canvas");
+  cv.width = cv.offsetWidth;
+  cv.height = cv.offsetHeight;
+  const c2 = cv.getContext("2d");
+  const cols = ["#04F06A","#5CF59E","#5A2BE0","#ffffff","#FFD700","#ff6be7"];
+  let bursts = 0;
+  const maxBursts = perfect ? 16 : 9;
+  fwParts = [];
+
+  function burst() {
+    const x = 80 + Math.random() * (cv.width - 160);
+    const y = 40 + Math.random() * cv.height * 0.55;
+    const col = cols[Math.floor(Math.random() * cols.length)];
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2;
+      const spd = 2.5 + Math.random() * 4;
+      fwParts.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, life: 70+Math.random()*50, maxLife: 120, col, sz: 2+Math.random()*2 });
+    }
+    bursts++;
+  }
+
+  function loop() {
+    fwAnimId = requestAnimationFrame(loop);
+    c2.fillStyle = "rgba(30,13,87,0.18)";
+    c2.fillRect(0, 0, cv.width, cv.height);
+    if (bursts < maxBursts && Math.random() < 0.07) burst();
+    fwParts = fwParts.filter(p => p.life > 0);
+    fwParts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.98; p.life--;
+      c2.globalAlpha = p.life / p.maxLife;
+      c2.fillStyle = p.col;
+      c2.fillRect(p.x - p.sz/2, p.y - p.sz/2, p.sz, p.sz);
+    });
+    c2.globalAlpha = 1;
+    if (bursts >= maxBursts && fwParts.length === 0) cancelAnimationFrame(fwAnimId);
+  }
+  loop();
 }
 
 window.addEventListener("resize", () => { resizeCanvas(); });

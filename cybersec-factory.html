@@ -3,13 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cyber Factory Quest – Cybersécurité Industrielle</title>
+<title>Cyber Factory Quest – Wavestone CYB · AI Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *,*::before,*::after { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
+
+  :root {
+    --ws-indigo-500: #5A2BE0;
+    --ws-indigo-600: #451DC7;
+    --ws-indigo-700: #36169B;
+    --ws-indigo-800: #2D1380;
+    --ws-indigo-900: #1E0D57;
+    --ws-indigo-950: #150939;
+    --ws-green-300: #5CF59E;
+    --ws-green-400: #04F06A;
+    --ws-green-700: #088A42;
+    --ws-font-display: 'Poppins', 'Montserrat', system-ui, sans-serif;
+    --ws-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
 
   body {
-    background: #0a0a0f;
-    font-family: 'Courier New', monospace;
+    background: var(--ws-indigo-950);
+    font-family: var(--ws-font-mono);
     color: #e0e0e0;
     overflow: hidden;
     height: 100vh;
@@ -20,73 +36,130 @@
   .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; }
   .screen.active { display: flex; }
 
+  /* ── BRAND MARK ── */
+  .ws-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ws-font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #a090d0;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .ws-brand .dot {
+    width: 9px;
+    height: 9px;
+    background: var(--ws-green-400);
+    box-shadow: 0 0 0 3px rgba(4,240,106,0.18);
+    flex-shrink: 0;
+  }
+
   /* ── INTRO SCREEN ── */
   #intro-screen {
-    background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 50%, #0d1117 100%);
+    background: radial-gradient(120% 120% at 25% 15%, #5226E0 0%, #451DC7 38%, #2D1380 100%);
   }
   .intro-title {
+    font-family: var(--ws-font-display);
     font-size: 2.8rem;
-    font-weight: bold;
-    color: #ff6b00;
-    text-shadow: 0 0 20px #ff6b0080, 0 0 40px #ff6b0040;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 40px rgba(90,43,224,0.6), 0 2px 0 rgba(0,0,0,0.4);
     text-align: center;
-    letter-spacing: 3px;
-    margin-bottom: 8px;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .intro-accent-bar {
+    width: 64px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ws-green-400) 0%, var(--ws-green-300) 100%);
+    margin: 10px auto 8px;
   }
   .intro-subtitle {
-    font-size: 1rem;
-    color: #888;
+    font-family: var(--ws-font-mono);
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.55);
     text-align: center;
-    letter-spacing: 2px;
-    margin-bottom: 40px;
+    letter-spacing: 3px;
+    margin-bottom: 36px;
+    text-transform: uppercase;
   }
   .intro-box {
-    background: #12141a;
-    border: 1px solid #ff6b0050;
-    border-radius: 8px;
-    padding: 30px 40px;
+    background: rgba(21,9,57,0.7);
+    border: 1px solid rgba(90,43,224,0.4);
+    border-top: 2px solid var(--ws-green-400);
+    padding: 28px 36px;
     max-width: 520px;
     text-align: center;
+    backdrop-filter: blur(12px);
   }
-  .intro-box p { color: #aaa; line-height: 1.7; margin-bottom: 20px; font-size: 0.92rem; }
-  .intro-box .badge { display: inline-block; background: #ff6b0020; border: 1px solid #ff6b0060; color: #ff6b00; border-radius: 4px; padding: 3px 10px; font-size: 0.8rem; margin: 3px; }
+  .intro-box p { color: rgba(255,255,255,0.7); line-height: 1.7; margin-bottom: 18px; font-size: 0.88rem; }
+  .intro-box .badge {
+    display: inline-block;
+    background: rgba(90,43,224,0.2);
+    border: 1px solid rgba(90,43,224,0.5);
+    color: var(--ws-green-300);
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    margin: 3px;
+    font-family: var(--ws-font-mono);
+    letter-spacing: 0.05em;
+  }
   .btn-start {
-    margin-top: 24px;
-    background: linear-gradient(135deg, #ff6b00, #ff8c00);
-    color: #000;
+    margin-top: 22px;
+    background: linear-gradient(90deg, var(--ws-green-400) 0%, var(--ws-green-300) 100%);
+    color: var(--ws-indigo-950);
     border: none;
-    padding: 14px 40px;
-    font-size: 1.1rem;
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
+    padding: 13px 40px;
+    font-size: 0.95rem;
+    font-family: var(--ws-font-display);
+    font-weight: 700;
     letter-spacing: 2px;
     cursor: pointer;
-    border-radius: 4px;
     transition: all 0.2s;
     text-transform: uppercase;
   }
-  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 20px #ff6b0080; }
+  .btn-start:hover { box-shadow: 0 0 28px rgba(4,240,106,0.5); transform: translateY(-1px); }
 
   /* ── GAME SCREEN ── */
-  #game-screen { background: #0a0a0f; flex-direction: column; }
+  #game-screen { background: var(--ws-indigo-950); flex-direction: column; }
 
   /* HUD */
   #hud {
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 48px;
-    background: #12141a;
-    border-bottom: 2px solid #ff6b0050;
+    background: var(--ws-indigo-900);
+    border-bottom: 2px solid var(--ws-indigo-700);
     display: flex;
     align-items: center;
     padding: 0 20px;
     gap: 24px;
     z-index: 100;
   }
-  .hud-item { font-size: 0.82rem; color: #888; }
-  .hud-item span { color: #ff6b00; font-weight: bold; }
-  .progress-bar-wrap { flex: 1; height: 8px; background: #1e2030; border-radius: 4px; overflow: hidden; }
-  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #ff6b00, #ffd700); border-radius: 4px; transition: width 0.6s ease; }
+  .hud-brand {
+    font-family: var(--ws-font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .hud-brand .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--ws-green-400);
+  }
+  .hud-item { font-size: 0.78rem; color: rgba(255,255,255,0.5); font-family: var(--ws-font-mono); }
+  .hud-item span { color: var(--ws-green-400); font-weight: bold; }
+  .progress-bar-wrap { flex: 1; height: 4px; background: var(--ws-indigo-800); overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--ws-green-400) 0%, var(--ws-green-300) 100%); transition: width 0.6s ease; }
 
   /* CANVAS */
   #game-canvas {
@@ -102,8 +175,8 @@
     position: absolute;
     inset: 0;
     top: 48px;
-    background: rgba(0,0,0,0.82);
-    backdrop-filter: blur(4px);
+    background: rgba(21,9,57,0.88);
+    backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -112,13 +185,13 @@
   #question-overlay.visible { display: flex; }
 
   .question-panel {
-    background: #12141a;
-    border: 2px solid #ff6b00;
-    border-radius: 8px;
-    padding: 32px 36px;
+    background: var(--ws-indigo-900);
+    border: 1px solid var(--ws-indigo-600);
+    border-top: 3px solid var(--ws-green-400);
+    padding: 30px 34px;
     max-width: 660px;
     width: 90%;
-    box-shadow: 0 0 40px #ff6b0040, inset 0 0 30px #ff6b0008;
+    box-shadow: 0 0 60px rgba(90,43,224,0.3);
     animation: panelIn 0.3s ease;
   }
   @keyframes panelIn {
@@ -132,45 +205,47 @@
     margin-bottom: 18px;
   }
   .q-num {
-    background: #ff6b00;
-    color: #000;
+    background: var(--ws-green-400);
+    color: var(--ws-indigo-950);
     font-weight: bold;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     padding: 3px 10px;
-    border-radius: 3px;
+    font-family: var(--ws-font-mono);
   }
   .q-category {
-    color: #ff6b0080;
-    font-size: 0.75rem;
-    letter-spacing: 2px;
+    color: rgba(92,245,158,0.6);
+    font-size: 0.72rem;
+    letter-spacing: 3px;
     text-transform: uppercase;
+    font-family: var(--ws-font-mono);
   }
   .q-text {
-    font-size: 1.05rem;
-    color: #e8e8e8;
+    font-family: var(--ws-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
     line-height: 1.6;
-    margin-bottom: 24px;
-    border-left: 3px solid #ff6b00;
+    margin-bottom: 22px;
+    border-left: 3px solid var(--ws-green-400);
     padding-left: 14px;
   }
-  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choices { display: flex; flex-direction: column; gap: 8px; }
   .choice-btn {
-    background: #1a1c26;
-    border: 1px solid #2a2d3e;
-    border-radius: 5px;
-    padding: 12px 16px;
-    color: #ccc;
-    font-family: 'Courier New', monospace;
-    font-size: 0.88rem;
+    background: var(--ws-indigo-800);
+    border: 1px solid var(--ws-indigo-600);
+    padding: 11px 14px;
+    color: rgba(255,255,255,0.8);
+    font-family: var(--ws-font-mono);
+    font-size: 0.85rem;
     text-align: left;
     cursor: pointer;
-    transition: all 0.18s;
+    transition: all 0.15s;
     line-height: 1.4;
   }
-  .choice-btn:hover:not(:disabled) { border-color: #ff6b00; color: #fff; background: #1e2035; transform: translateX(4px); }
-  .choice-btn.correct { background: #0d2b1a; border-color: #00c853; color: #69ff47; }
-  .choice-btn.wrong   { background: #2b0d0d; border-color: #d50000; color: #ff5252; }
-  .choice-btn.reveal  { background: #0d2b1a; border-color: #00c853; color: #69ff47; }
+  .choice-btn:hover:not(:disabled) { border-color: var(--ws-green-400); color: #fff; background: rgba(4,240,106,0.08); transform: translateX(4px); }
+  .choice-btn.correct { background: rgba(4,240,106,0.12); border-color: var(--ws-green-400); color: var(--ws-green-300); }
+  .choice-btn.wrong   { background: rgba(213,0,0,0.12); border-color: #d50000; color: #ff5252; }
+  .choice-btn.reveal  { background: rgba(4,240,106,0.12); border-color: var(--ws-green-400); color: var(--ws-green-300); }
   .choice-btn:disabled { cursor: default; }
   .choice-letter {
     display: inline-block;
@@ -178,11 +253,10 @@
     height: 22px;
     line-height: 22px;
     text-align: center;
-    background: #ff6b0020;
-    border: 1px solid #ff6b0050;
-    border-radius: 3px;
-    color: #ff6b00;
-    font-size: 0.75rem;
+    background: rgba(90,43,224,0.3);
+    border: 1px solid rgba(90,43,224,0.6);
+    color: var(--ws-green-300);
+    font-size: 0.72rem;
     font-weight: bold;
     margin-right: 10px;
     flex-shrink: 0;
@@ -190,54 +264,59 @@
   .choice-inner { display: flex; align-items: flex-start; }
 
   .feedback-box {
-    margin-top: 16px;
-    padding: 12px 16px;
-    border-radius: 5px;
-    font-size: 0.88rem;
+    margin-top: 14px;
+    padding: 11px 14px;
+    font-size: 0.85rem;
     line-height: 1.5;
     display: none;
+    font-family: var(--ws-font-mono);
   }
-  .feedback-box.correct { background: #0d2b1a; border: 1px solid #00c85360; color: #69ff47; display: block; }
-  .feedback-box.wrong   { background: #2b0d0d; border: 1px solid #d5000060; color: #ff8080; display: block; }
+  .feedback-box.correct { background: rgba(4,240,106,0.1); border: 1px solid rgba(4,240,106,0.4); color: var(--ws-green-300); display: block; }
+  .feedback-box.wrong   { background: rgba(213,0,0,0.1); border: 1px solid rgba(213,0,0,0.4); color: #ff8080; display: block; }
 
   .btn-next {
     display: none;
-    margin-top: 16px;
+    margin-top: 14px;
     width: 100%;
-    background: #ff6b00;
-    color: #000;
+    background: linear-gradient(90deg, var(--ws-green-400) 0%, var(--ws-green-300) 100%);
+    color: var(--ws-indigo-950);
     border: none;
     padding: 12px;
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
-    font-size: 0.9rem;
+    font-family: var(--ws-font-display);
+    font-weight: 700;
+    font-size: 0.88rem;
     cursor: pointer;
-    border-radius: 4px;
     letter-spacing: 1px;
     transition: all 0.15s;
+    text-transform: uppercase;
   }
-  .btn-next:hover { background: #ff8c00; }
+  .btn-next:hover { box-shadow: 0 0 20px rgba(4,240,106,0.4); }
 
   /* ── END SCREEN ── */
   #end-screen {
-    background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 60%, #0d1117 100%);
+    background: radial-gradient(120% 120% at 25% 15%, #5226E0 0%, #451DC7 38%, #2D1380 100%);
   }
   .end-title {
-    font-size: 2rem;
-    font-weight: bold;
+    font-family: var(--ws-font-display);
+    font-size: 1.9rem;
+    font-weight: 900;
     text-align: center;
     margin-bottom: 6px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
   }
-  .end-score-wrap { text-align: center; margin: 20px 0 30px; }
+  .end-score-wrap { text-align: center; margin: 18px 0 26px; }
   .end-score-big {
+    font-family: var(--ws-font-display);
     font-size: 5rem;
-    font-weight: bold;
-    color: #ff6b00;
-    text-shadow: 0 0 30px #ff6b0060;
+    font-weight: 900;
+    color: var(--ws-green-400);
+    text-shadow: 0 0 40px rgba(4,240,106,0.5);
     line-height: 1;
   }
-  .end-score-label { color: #666; font-size: 0.85rem; letter-spacing: 2px; margin-top: 4px; }
-  .end-message { color: #aaa; font-size: 0.95rem; text-align: center; margin-bottom: 24px; max-width: 420px; line-height: 1.6; }
+  .end-score-label { color: rgba(255,255,255,0.4); font-size: 0.8rem; letter-spacing: 3px; margin-top: 4px; font-family: var(--ws-font-mono); }
+  .end-message { color: rgba(255,255,255,0.7); font-size: 0.92rem; text-align: center; margin-bottom: 24px; max-width: 420px; line-height: 1.6; font-family: var(--ws-font-display); }
   .end-medals { display: flex; justify-content: center; gap: 6px; margin-bottom: 28px; font-size: 1.8rem; }
 
   /* ── BLINK ANIMATION ── */
@@ -249,12 +328,12 @@
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     pointer-events: none;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
     z-index: 9999;
   }
 
   /* INTRO decorative factory icons */
-  .factory-row { display: flex; gap: 16px; justify-content: center; font-size: 1.6rem; margin-bottom: 24px; }
+  .factory-row { display: flex; gap: 16px; justify-content: center; font-size: 1.5rem; margin-bottom: 20px; }
 </style>
 </head>
 <body>
@@ -262,9 +341,11 @@
 
 <!-- ══════════════════════════════════ INTRO ══════════════════════════════════ -->
 <div id="intro-screen" class="screen active">
+  <div class="ws-brand"><span class="dot"></span>Wavestone CYB · AI Maker</div>
   <div class="factory-row">⚙️ 🏭 🔒 🤖 🛡️</div>
-  <div class="intro-title">CYBER FACTORY QUEST</div>
-  <div class="intro-subtitle">◈ CYBERSÉCURITÉ INDUSTRIELLE ◈</div>
+  <div class="intro-title">Cyber Factory Quest</div>
+  <div class="intro-accent-bar"></div>
+  <div class="intro-subtitle">◈ Cybersécurité Industrielle OT/ICS ◈</div>
   <div class="intro-box">
     <p>Vous êtes ingénieur sécurité et devez traverser une usine automatisée.<br>
     À chaque poste de contrôle, un terminal vous pose une question sur la cybersécurité OT/ICS.<br>
@@ -277,24 +358,24 @@
       <span class="badge">Architecture Purdue</span>
       <span class="badge">Protocoles industriels</span>
     </div>
-    <p style="margin-top:16px; font-size:0.82rem; color:#666;">
-      10 questions aléatoires • 4 choix • 1 bonne réponse<br>
+    <p style="margin-top:16px; font-size:0.78rem; color:rgba(255,255,255,0.35);">
+      10 questions aléatoires · 4 choix · 1 bonne réponse<br>
       (dont 1 choix humoristique par question 😄)
     </p>
-    <button class="btn-start" onclick="startGame()">▶ DÉMARRER</button>
+    <button class="btn-start" onclick="startGame()">▶ Démarrer</button>
   </div>
 </div>
 
 <!-- ══════════════════════════════════ GAME ══════════════════════════════════ -->
 <div id="game-screen" class="screen">
   <div id="hud">
-    <div class="hud-item">⚙️ CYBER FACTORY</div>
+    <div class="hud-brand"><span class="dot"></span>CYB · AI Maker</div>
     <div class="hud-item">Q <span id="hud-q">0</span>/10</div>
-    <div class="hud-item">✅ <span id="hud-score">0</span></div>
+    <div class="hud-item">Score <span id="hud-score">0</span></div>
     <div class="progress-bar-wrap">
       <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
     </div>
-    <div class="hud-item blink" id="hud-status">● EN MARCHE</div>
+    <div class="hud-item blink" id="hud-status" style="color:var(--ws-green-400)">● EN MARCHE</div>
   </div>
   <canvas id="game-canvas"></canvas>
 
@@ -651,22 +732,22 @@ function computeCheckpoints() {
   }
 }
 
-// ── Palette
+// ── Palette — Wavestone CYB AI Maker
 const C = {
-  floor:    "#1a1c26",
-  floorHL:  "#22243a",
-  wall:     "#0e0f16",
-  wallHL:   "#16182a",
-  pipe1:    "#2a3040",
-  pipe2:    "#3a4560",
-  gear1:    "#c85000",
-  gear2:    "#ff6b00",
-  accent:   "#ff6b00",
-  term:     "#00e676",
-  termDim:  "#004d26",
+  floor:    "#1E0D57",
+  floorHL:  "#2D1380",
+  wall:     "#150939",
+  wallHL:   "#1E0D57",
+  pipe1:    "#2D1380",
+  pipe2:    "#36169B",
+  gear1:    "#36169B",
+  gear2:    "#5A2BE0",
+  accent:   "#04F06A",
+  term:     "#04F06A",
+  termDim:  "#02622b",
   red:      "#d50000",
-  yellow:   "#ffd700",
-  cyan:     "#00bcd4",
+  yellow:   "#5CF59E",
+  cyan:     "#5CF59E",
 };
 
 function drawFactory() {
@@ -738,11 +819,11 @@ function drawPipes() {
 function drawMachines() {
   const offset = state.bgOffset * 0.5;
   const machines = [
-    { dx: 0,   w: 90,  h: 140, col: "#1a1e2e" },
-    { dx: 220, w: 70,  h: 100, col: "#161a28" },
-    { dx: 420, w: 110, h: 160, col: "#1c2030" },
-    { dx: 640, w: 80,  h: 120, col: "#181c2a" },
-    { dx: 820, w: 100, h: 150, col: "#1a1e2e" },
+    { dx: 0,   w: 90,  h: 140, col: "#1E0D57" },
+    { dx: 220, w: 70,  h: 100, col: "#180B47" },
+    { dx: 420, w: 110, h: 160, col: "#2D1380" },
+    { dx: 640, w: 80,  h: 120, col: "#1E0D57" },
+    { dx: 820, w: 100, h: 150, col: "#180B47" },
   ];
   const spacing = 320;
   for (let rep = -1; rep < Math.ceil(W/spacing) + 2; rep++) {
@@ -752,11 +833,11 @@ function drawMachines() {
       // Machine body
       ctx.fillStyle = m.col;
       ctx.fillRect(bx, by, m.w, m.h);
-      ctx.strokeStyle = "#2a3050";
+      ctx.strokeStyle = "#36169B";
       ctx.lineWidth = 1;
       ctx.strokeRect(bx, by, m.w, m.h);
       // Screen / panel on machine
-      ctx.fillStyle = "#0a0e1a";
+      ctx.fillStyle = "#0D0630";
       ctx.fillRect(bx + 10, by + 14, m.w - 20, 28);
       // Blinking light
       const lightOn = Math.floor(state.frameCount / 30 + rep + m.dx) % 2 === 0;
@@ -779,12 +860,12 @@ function drawConveyor() {
   const offset = (state.bgOffset * 1.2) % 32;
   // Belt body
   const grad = ctx.createLinearGradient(0, beltY, 0, beltY + 20);
-  grad.addColorStop(0, "#2a2d3e");
-  grad.addColorStop(1, "#1a1c28");
+  grad.addColorStop(0, "#2D1380");
+  grad.addColorStop(1, "#1E0D57");
   ctx.fillStyle = grad;
   ctx.fillRect(0, beltY, W, 20);
   // Belt lines
-  ctx.strokeStyle = "#3a3d54";
+  ctx.strokeStyle = "#451DC7";
   ctx.lineWidth = 2;
   for (let x = -offset; x < W; x += 32) {
     ctx.beginPath();
@@ -793,14 +874,14 @@ function drawConveyor() {
     ctx.stroke();
   }
   // Belt rollers at edges
-  ctx.fillStyle = "#444";
+  ctx.fillStyle = "#36169B";
   ctx.beginPath(); ctx.arc(0, beltY + 10, 10, 0, Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.arc(W, beltY + 10, 10, 0, Math.PI*2); ctx.fill();
 }
 
 function drawStripes() {
   const y = H * 0.66 + 20;
-  ctx.fillStyle = "#ffd700";
+  ctx.fillStyle = "#5A2BE0";
   for (let x = 0; x < W; x += 24) {
     ctx.fillRect(x, y, 12, 3);
   }
@@ -842,7 +923,7 @@ function drawGear(x, y, r, teeth, angle) {
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#1a1c26";
+  ctx.fillStyle = "#150939";
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
   ctx.fill();
@@ -858,29 +939,29 @@ function drawCheckpoints() {
     const screenX = cx - screenW / 2;
     const screenY = H * 0.38;
     // Stand
-    ctx.fillStyle = "#1a1c26";
+    ctx.fillStyle = "#2D1380";
     ctx.fillRect(cx - 4, screenY + screenH, 8, 40);
     ctx.fillRect(cx - 16, screenY + screenH + 36, 32, 6);
     // Screen housing
-    ctx.fillStyle = reached ? "#0d2b1a" : current ? "#1a2a10" : "#101220";
+    ctx.fillStyle = reached ? "#032b14" : current ? "#0d2000" : "#1E0D57";
     ctx.fillRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
-    ctx.strokeStyle = reached ? "#00c853" : current ? C.accent : "#2a2d3e";
+    ctx.strokeStyle = reached ? C.accent : current ? C.accent : "#36169B";
     ctx.lineWidth = current ? 2 : 1;
     ctx.strokeRect(screenX - 4, screenY - 4, screenW + 8, screenH + 8);
     // Screen content
-    ctx.fillStyle = reached ? "#003a1a" : current ? "#1a3000" : "#0a0c16";
+    ctx.fillStyle = reached ? "#01220d" : current ? "#021000" : "#150939";
     ctx.fillRect(screenX, screenY, screenW, screenH);
 
     if (reached) {
-      ctx.fillStyle = "#00c853";
-      ctx.font = "bold 16px Courier New";
+      ctx.fillStyle = C.accent;
+      ctx.font = "bold 16px 'IBM Plex Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText("✓", cx, screenY + screenH/2 + 6);
     } else if (current) {
       // Blinking "?"
       if (Math.floor(state.frameCount / 15) % 2 === 0) {
         ctx.fillStyle = C.accent;
-        ctx.font = "bold 18px Courier New";
+        ctx.font = "bold 18px 'IBM Plex Mono', monospace";
         ctx.textAlign = "center";
         ctx.fillText("?", cx, screenY + screenH/2 + 7);
       }
@@ -890,7 +971,7 @@ function drawCheckpoints() {
         ctx.fillStyle = C.termDim;
         ctx.fillRect(screenX + 4, screenY + 4, screenW - 8, 4);
       }
-      ctx.fillStyle = "#1a2030";
+      ctx.fillStyle = "#2D1380";
       for (let l = 0; l < 3; l++) {
         ctx.fillRect(screenX + 4, screenY + 6 + l * 10, screenW - 8, 3);
       }
@@ -898,12 +979,12 @@ function drawCheckpoints() {
     ctx.textAlign = "left";
 
     // Number badge
-    ctx.fillStyle = reached ? "#00c853" : current ? C.accent : "#333";
+    ctx.fillStyle = reached ? C.accent : current ? C.accent : "#36169B";
     ctx.beginPath();
     ctx.arc(cx, screenY - 12, 9, 0, Math.PI*2);
     ctx.fill();
-    ctx.fillStyle = "#000";
-    ctx.font = "bold 10px Courier New";
+    ctx.fillStyle = reached ? "#150939" : "#000";
+    ctx.font = "bold 10px 'IBM Plex Mono', monospace";
     ctx.textAlign = "center";
     ctx.fillText(i + 1, cx, screenY - 8);
     ctx.textAlign = "left";
@@ -930,63 +1011,63 @@ function drawCharacter() {
 
   // Legs (walking animation)
   const legSwing = walk ? Math.sin(state.frameCount * 0.3) * 6 : 0;
-  ctx.fillStyle = "#1a3a6a";
+  ctx.fillStyle = "#2D1380";
   // Left leg
   ctx.fillRect(-7, 12, 6, 14 + (walk ? Math.cos(state.frameCount * 0.3) * 3 : 0));
   // Right leg
   ctx.fillRect(1, 12, 6, 14 - (walk ? Math.cos(state.frameCount * 0.3) * 3 : 0));
 
   // Boots
-  ctx.fillStyle = "#111";
+  ctx.fillStyle = "#150939";
   ctx.fillRect(-8, 24, 8, 6);
   ctx.fillRect(0, 24, 8, 6);
 
-  // Body (hazmat suit style)
-  ctx.fillStyle = "#ff8c00";
+  // Body (hazmat suit — Wavestone indigo)
+  ctx.fillStyle = "#5A2BE0";
   ctx.fillRect(-9, -4, 18, 18);
   // Suit details
-  ctx.fillStyle = "#cc6600";
+  ctx.fillStyle = "#451DC7";
   ctx.fillRect(-9, 8, 18, 2);
   ctx.fillRect(-3, -4, 6, 18);
   // Chest badge
-  ctx.fillStyle = "#1a3a6a";
+  ctx.fillStyle = "#1E0D57";
   ctx.fillRect(-7, -2, 6, 7);
-  ctx.fillStyle = "#4fc3f7";
+  ctx.fillStyle = "#04F06A";
   ctx.fillRect(-6, -1, 4, 2);
 
   // Arms (swing with walking)
   const armSwing = walk ? Math.sin(state.frameCount * 0.3) * 5 : 0;
-  ctx.fillStyle = "#ff8c00";
+  ctx.fillStyle = "#5A2BE0";
   ctx.fillRect(-14, -2 + armSwing, 6, 12);
   ctx.fillRect(8, -2 - armSwing, 6, 12);
 
   // Gloves
-  ctx.fillStyle = "#222";
+  ctx.fillStyle = "#2D1380";
   ctx.fillRect(-14, 8 + armSwing, 6, 5);
   ctx.fillRect(8, 8 - armSwing, 6, 5);
 
   // Helmet
-  ctx.fillStyle = "#f5f5f5";
+  ctx.fillStyle = "#e8e0ff";
   ctx.beginPath();
   ctx.arc(0, -12, 11, 0, Math.PI * 2);
   ctx.fill();
-  // Visor
-  ctx.fillStyle = "#00bcd4";
+  // Visor — green accent
+  ctx.fillStyle = "#04F06A";
   ctx.beginPath();
   ctx.ellipse(0, -11, 8, 6, 0, 0, Math.PI);
   ctx.fill();
   // Visor glare
-  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
   ctx.fillRect(-4, -15, 3, 3);
 
   // Antenna on helmet
-  ctx.strokeStyle = "#ff6b00";
+  ctx.strokeStyle = "#5CF59E";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(0, -23);
   ctx.lineTo(0, -16);
   ctx.stroke();
-  ctx.fillStyle = state.phase === "question" ? "#ff0000" : "#ff6b00";
+  ctx.fillStyle = state.phase === "question" ? "#ff0000" : "#04F06A";
   ctx.beginPath();
   ctx.arc(0, -25, 3, 0, Math.PI * 2);
   ctx.fill();
@@ -1027,8 +1108,8 @@ function drawHUDOverlay() {
     const next = state.checkpoints[state.current];
     const dist = Math.abs(next - state.charX);
     if (dist < 120) {
-      ctx.fillStyle = `rgba(255,107,0,${0.7 - dist/180})`;
-      ctx.font = "bold 13px Courier New";
+      ctx.fillStyle = `rgba(4,240,106,${0.7 - dist/180})`;
+      ctx.font = "bold 13px 'IBM Plex Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText("▼ TERMINAL DE CONTRÔLE", next, H * 0.32);
       ctx.textAlign = "left";
